@@ -677,43 +677,105 @@ export function SavingsAssetsView({
           </div>
 
           {/* Interactive What-If Spot Target Simulator */}
-          <div className="rounded-2xl bg-ink text-white p-3.5 space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-3.5 h-3.5 text-accent-soft" />
-                <span className="text-[11px] font-semibold">
-                  {goldPortfolio.totalGrams > 0
-                    ? "Portfolio Spot Simulator"
-                    : "1 Pavan (22K) Target Simulator"}
+          <div className="rounded-2xl bg-subtle/80 border border-border p-4 space-y-3 select-none">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="w-7 h-7 rounded-full bg-accent-pale text-accent flex items-center justify-center shrink-0">
+                  <Sparkles className="w-3.5 h-3.5" />
+                </span>
+                <div>
+                  <p className="text-xs font-semibold text-ink leading-tight">
+                    {goldPortfolio.totalGrams > 0
+                      ? "Vault Target Simulator"
+                      : "1 Pavan (22K) Forecast"}
+                  </p>
+                  <p className="text-[10px] text-ink-muted tabular-nums mt-0.5">
+                    Base {formatMoney(Math.round(simulatorBase), "INR")}
+                  </p>
+                </div>
+              </div>
+
+              <div className="text-right tabular-nums">
+                <p className="text-base font-bold text-ink leading-tight">
+                  {formatMoney(Math.round(simulatorProjected), "INR")}
+                </p>
+                <span
+                  className={`inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                    whatIfPct > 0
+                      ? "bg-accent-pale text-accent"
+                      : "bg-surface border border-border text-ink-muted"
+                  }`}
+                >
+                  {simulatorDelta >= 0 ? "+" : ""}
+                  {formatMoney(Math.round(simulatorDelta), "INR")} (
+                  {whatIfPct >= 0 ? `+${whatIfPct}%` : `${whatIfPct}%`})
                 </span>
               </div>
-              <span className="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-bold text-accent-soft tabular-nums">
-                {whatIfPct >= 0 ? `+${whatIfPct}%` : `${whatIfPct}%`}
-              </span>
             </div>
 
-            <input
-              type="range"
-              min={-10}
-              max={25}
-              step={1}
-              value={whatIfPct}
-              onChange={(e) => setWhatIfPct(Number(e.target.value))}
-              aria-label="Simulate gold spot change percentage"
-              className="w-full h-1.5 rounded-full accent-[#DD5B3E] cursor-pointer"
-            />
+            {/* Scenario Preset Pills */}
+            <div
+              className="grid grid-cols-6 gap-1 bg-surface p-1 rounded-full border border-border"
+              role="group"
+              aria-label="Spot change presets"
+            >
+              {([-5, 0, 5, 10, 15, 25] as const).map((pct) => (
+                <button
+                  key={pct}
+                  type="button"
+                  onClick={() => setWhatIfPct(pct)}
+                  className={`py-1 rounded-full text-[10px] font-semibold tabular-nums transition ${
+                    whatIfPct === pct
+                      ? "bg-ink text-white shadow-sm"
+                      : "text-ink-muted hover:text-ink"
+                  }`}
+                >
+                  {pct > 0 ? `+${pct}%` : `${pct}%`}
+                </button>
+              ))}
+            </div>
 
-            <div className="flex items-center justify-between text-[11px] pt-0.5 tabular-nums">
-              <span className="text-ink-faint">
-                Projected {goldPortfolio.totalGrams > 0 ? "vault" : "1 Pavan"}
-              </span>
-              <span className="font-bold text-white">
-                {formatMoney(Math.round(simulatorProjected), "INR")}{" "}
-                <span className="text-accent-soft font-semibold">
-                  ({simulatorDelta >= 0 ? "+" : ""}
-                  {formatMoney(Math.round(simulatorDelta), "INR")})
-                </span>
-              </span>
+            {/* Custom Precision Range Track */}
+            <div className="space-y-1.5 pt-0.5">
+              <div className="relative h-5 flex items-center">
+                <div className="w-full h-1.5 rounded-full bg-border overflow-hidden">
+                  <div
+                    style={{
+                      width: `${Math.max(
+                        0,
+                        Math.min(100, ((whatIfPct + 10) / 35) * 100)
+                      )}%`,
+                    }}
+                    className="h-full rounded-full bg-accent transition-all duration-150"
+                  />
+                </div>
+                <div
+                  style={{
+                    left: `calc(${Math.max(
+                      0,
+                      Math.min(100, ((whatIfPct + 10) / 35) * 100)
+                    )}% - 9px)`,
+                  }}
+                  className="pointer-events-none absolute w-[18px] h-[18px] rounded-full bg-surface border-2 border-accent shadow-soft transition-all duration-150"
+                />
+                <input
+                  type="range"
+                  min={-10}
+                  max={25}
+                  step={1}
+                  value={whatIfPct}
+                  onChange={(e) => setWhatIfPct(Number(e.target.value))}
+                  aria-label="Simulate gold spot change percentage"
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                />
+              </div>
+
+              <div className="flex items-center justify-between text-[10px] text-ink-muted tabular-nums">
+                <span>-10%</span>
+                <span>Spot (0%)</span>
+                <span>+10%</span>
+                <span>+25%</span>
+              </div>
             </div>
           </div>
         </div>
