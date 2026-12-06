@@ -965,7 +965,7 @@ export function DashboardView({
               </div>
             </div>
 
-            {/* Right: 10d Cash Flow Pulse + FD & Gold Quick Actions */}
+            {/* Right: 10d Cash Flow Pulse */}
             <div className="md:col-span-5 flex flex-col gap-3">
               <div className="rounded-2xl bg-subtle/60 border border-border/80 p-4 flex-1 flex flex-col justify-between">
                 <div className="flex items-baseline justify-between gap-2">
@@ -995,44 +995,6 @@ export function DashboardView({
                   <span className="text-ink font-semibold">
                     -{formatMoney(metrics.totalExpense, metrics.targetCurrency, { compact: true })} out
                   </span>
-                </div>
-              </div>
-
-              <div className="rounded-2xl bg-subtle/60 border border-border/80 p-4 flex flex-col justify-between gap-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <p className="text-xs font-semibold text-ink">FD &amp; Gold Vault</p>
-                    <p className="text-[11px] text-ink-muted">
-                      {metrics.activeFdCount} active FDs ·{" "}
-                      {metrics.goldTotalGrams.toFixed(1)}g gold
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate("savings")}
-                    className="text-[11px] font-medium text-accent hover:underline shrink-0"
-                  >
-                    Inspect →
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => onOpenEntry("fd")}
-                    className="py-2 px-3 rounded-full bg-ink text-white text-[11px] font-semibold hover:opacity-90 transition inline-flex items-center justify-center gap-1"
-                  >
-                    <Plus className="w-3 h-3" />
-                    Bank FD
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onOpenEntry("gold")}
-                    className="py-2 px-3 rounded-full bg-accent text-white text-[11px] font-semibold hover:opacity-95 transition inline-flex items-center justify-center gap-1"
-                  >
-                    <Plus className="w-3 h-3" />
-                    Buy Gold
-                  </button>
                 </div>
               </div>
             </div>
