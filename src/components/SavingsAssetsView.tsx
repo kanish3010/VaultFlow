@@ -19,7 +19,7 @@ import {
   formatMoney,
   getLocalDateIso,
 } from "@/lib/finance-math";
-import { GoldPulseChart } from "@/components/BentoCharts";
+import { CostEdgeArcGauge, GoldPulseChart } from "@/components/BentoCharts";
 import type { EditEntryTarget, EntryMode } from "@/components/QuickEntryModal";
 import type { FDStatus, FlowType, GoldRateSourceMode } from "@/types/finance";
 
@@ -119,6 +119,11 @@ export function SavingsAssetsView({
 
   const [selectedPulseKarat, setSelectedPulseKarat] = useState<24 | 22 | 18>(24);
   const [selectedSnapDate, setSelectedSnapDate] = useState<string | null>(null);
+  const [unitMode, setUnitMode] = useState<"gram" | "pavan">("gram");
+  const [whatIfPct, setWhatIfPct] = useState<number>(8);
+
+  const unitMultiplier = unitMode === "pavan" ? 8 : 1;
+  const unitSuffix = unitMode === "pavan" ? "/pavan" : "/g";
 
   const karatKey = (karat: 24 | 22 | 18) =>
     karat === 24 ? "rate24k" : karat === 22 ? "rate22k" : "rate18k";
@@ -143,12 +148,16 @@ export function SavingsAssetsView({
           : selectedPulseKarat === 22
           ? state.preferences.goldRate22kPerGram
           : state.preferences.goldRate18kPerGram;
-      return [{ date: getLocalDateIso(), value: fallbackRate }];
+      return [{ date: getLocalDateIso(), value: fallbackRate * unitMultiplier }];
     }
-    return pulseSnapshots.map((h) => ({ date: h.date, value: h[key] }));
+    return pulseSnapshots.map((h) => ({
+      date: h.date,
+      value: h[key] * unitMultiplier,
+    }));
   }, [
     pulseSnapshots,
     selectedPulseKarat,
+    unitMultiplier,
     state.preferences.goldRate24kPerGram,
     state.preferences.goldRate22kPerGram,
     state.preferences.goldRate18kPerGram,
@@ -171,24 +180,31 @@ export function SavingsAssetsView({
       {
         karat: 24 as const,
         label: "24K Pure",
+        grade: "999",
+        dotClass: "bg-accent",
         grams: goldPortfolio.grams24k,
         rate: state.preferences.goldRate24kPerGram,
       },
       {
         karat: 22 as const,
-        label: "22K 916",
+        label: "22K Sovereign",
+        grade: "916",
+        dotClass: "bg-ink",
         grams: goldPortfolio.grams22k,
         rate: state.preferences.goldRate22kPerGram,
       },
       {
         karat: 18 as const,
-        label: "18K 750",
+        label: "18K Fine",
+        grade: "750",
+        dotClass: "bg-accent-soft",
         grams: goldPortfolio.grams18k,
         rate: state.preferences.goldRate18kPerGram,
       },
     ].map((item) => ({
       ...item,
       valuation: item.grams * item.rate,
+      pavans: item.grams / 8,
       sharePct: total > 0 ? Math.round((item.grams / total) * 100) : 0,
     }));
   }, [
@@ -205,11 +221,21 @@ export function SavingsAssetsView({
     goldPortfolio.totalGrams > 0
       ? goldPortfolio.weightedCurrentRatePerGram - goldPortfolio.avgBuyPricePerGram
       : 0;
-  const maxComparisonBar = Math.max(
-    1,
-    goldPortfolio.avgBuyPricePerGram,
-    goldPortfolio.weightedCurrentRatePerGram
-  );
+  const simulatorBase =
+    goldPortfolio.totalGrams > 0 ? goldPortfolio.currentValue : pavan22k;
+  const simulatorProjected = simulatorBase * (1 + whatIfPct / 100);
+  const simulatorDelta = simulatorProjected - simulatorBase;
+  const activeHeadlineRate = activeSnapshot
+    ? activeSnapshot[karatKey(selectedPulseKarat)] * unitMultiplier
+    : pulseStats.latest;
+  const snapshotGridClass =
+    recentSnapshots.length <= 1
+      ? "grid-cols-1"
+      : recentSnapshots.length === 2
+      ? "grid-cols-1 sm:grid-cols-2"
+      : recentSnapshots.length === 3
+      ? "grid-cols-1 sm:grid-cols-3"
+      : "grid-cols-2 sm:grid-cols-4";
 
   return (
     <div className="space-y-5">
@@ -472,179 +498,239 @@ export function SavingsAssetsView({
         </div>
       </div>
 
-      {/* Row 2: Gold Position vs Spot & Market Rate Pulse (Modern Bento Cards) */}
+      {/* Row 2: Gold Intelligence Studio (Precision Position + Market Terminal) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Left: Cost Basis vs Live Market + Purity Allocation */}
+        {/* Left: Gold Position Gauge, Karat Composition & What-If Simulator */}
         <div className="lg:col-span-5 bg-surface rounded-bento border border-border shadow-card p-5 flex flex-col justify-between gap-4">
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
             <div>
-              <h3 className="text-sm font-semibold text-ink">
-                Cost Basis vs Live Spot
-              </h3>
+              <h3 className="text-sm font-semibold text-ink">Gold Position</h3>
               <p className="text-xs text-ink-muted mt-0.5">
-                Weighted buy rate against today&apos;s market valuation
+                Cost edge, purity mix &amp; target simulator
               </p>
             </div>
-            <span
-              className={`px-3 py-1 rounded-full text-xs font-bold shrink-0 ${
-                goldPortfolio.totalGrams > 0
-                  ? "bg-accent-pale text-accent"
-                  : "bg-subtle border border-border text-ink-muted"
-              }`}
+            <div
+              className="flex items-center gap-0.5 bg-subtle p-0.5 rounded-full border border-border"
+              role="tablist"
+              aria-label="Pricing unit"
             >
-              {goldPortfolio.totalGrams > 0
-                ? `${goldPortfolio.investmentRatio.toFixed(2)}× Edge`
-                : "Spot Ready"}
-            </span>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={unitMode === "gram"}
+                onClick={() => setUnitMode("gram")}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition ${
+                  unitMode === "gram"
+                    ? "bg-ink text-white shadow-sm"
+                    : "text-ink-muted hover:text-ink"
+                }`}
+              >
+                Per g
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={unitMode === "pavan"}
+                onClick={() => setUnitMode("pavan")}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition ${
+                  unitMode === "pavan"
+                    ? "bg-ink text-white shadow-sm"
+                    : "text-ink-muted hover:text-ink"
+                }`}
+              >
+                1 Pavan (8g)
+              </button>
+            </div>
           </div>
 
-          {/* Dark Obsidian Spread Showcase */}
-          <div className="rounded-2xl bg-ink text-white p-4 space-y-3.5">
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <p className="text-[10px] uppercase tracking-wider text-ink-faint">
-                  Your Avg Buy / g
-                </p>
-                <p className="text-lg font-bold tracking-tight mt-0.5">
+          {/* Precision Semi-Circular Gauge + Editorial Cost vs Live Spot */}
+          <div className="rounded-2xl bg-subtle/75 border border-border p-4 flex flex-col sm:flex-row items-center gap-4">
+            <CostEdgeArcGauge
+              ratio={goldPortfolio.investmentRatio}
+              hasHoldings={goldPortfolio.totalGrams > 0}
+            />
+
+            <div className="flex-1 w-full space-y-3">
+              <div className="flex items-baseline justify-between gap-2 pb-2 border-b border-border/80">
+                <span className="text-[11px] text-ink-muted">Your Avg Buy</span>
+                <span className="text-sm font-bold text-ink tabular-nums">
                   {goldPortfolio.totalGrams > 0
-                    ? formatMoney(goldPortfolio.avgBuyPricePerGram, "INR")
-                    : "No holdings"}
-                </p>
+                    ? `${formatMoney(
+                        Math.round(
+                          goldPortfolio.avgBuyPricePerGram * unitMultiplier
+                        ),
+                        "INR"
+                      )}${unitSuffix}`
+                    : "No purchases"}
+                </span>
               </div>
-              <div className="text-right">
-                <p className="text-[10px] uppercase tracking-wider text-ink-faint">
-                  Live Spot / g
-                </p>
-                <p className="text-lg font-bold tracking-tight text-accent-soft mt-0.5">
-                  {formatMoney(goldPortfolio.weightedCurrentRatePerGram, "INR")}
-                </p>
+
+              <div className="flex items-baseline justify-between gap-2 pb-2 border-b border-border/80">
+                <span className="text-[11px] text-ink-muted">Live Spot</span>
+                <span className="text-sm font-bold text-accent tabular-nums">
+                  {formatMoney(
+                    Math.round(
+                      goldPortfolio.weightedCurrentRatePerGram * unitMultiplier
+                    ),
+                    "INR"
+                  )}
+                  {unitSuffix}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-2">
+                {goldPortfolio.totalGrams > 0 ? (
+                  <>
+                    <span className="text-[11px] text-ink-muted">
+                      Net Spread ({goldPortfolio.totalGrams.toFixed(1)}g)
+                    </span>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${
+                        buySpreadPerGram >= 0
+                          ? "bg-accent-pale text-accent"
+                          : "bg-surface border border-border text-ink"
+                      }`}
+                    >
+                      {buySpreadPerGram >= 0 ? "+" : ""}
+                      {formatMoney(
+                        Math.round(buySpreadPerGram * unitMultiplier),
+                        "INR"
+                      )}
+                      {unitSuffix}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-[11px] text-ink-muted">
+                      Start tracking gold ROI
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onOpenEntry("gold")}
+                      className="px-3 py-1 rounded-full bg-accent text-white text-[11px] font-semibold hover:opacity-95 transition inline-flex items-center gap-1 shrink-0"
+                    >
+                      <Plus className="w-3 h-3" />
+                      Buy Gold
+                    </button>
+                  </>
+                )}
               </div>
             </div>
+          </div>
 
-            <div className="space-y-1.5">
-              <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
-                <div
-                  style={{
-                    width: `${
-                      goldPortfolio.totalGrams > 0
-                        ? Math.max(
-                            8,
-                            Math.round(
-                              (goldPortfolio.avgBuyPricePerGram /
-                                maxComparisonBar) *
-                                100
-                            )
-                          )
-                        : 0
-                    }%`,
-                  }}
-                  className="h-full rounded-full bg-white/80 transition-all duration-500"
-                />
-              </div>
-              <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
-                <div
-                  style={{
-                    width: `${Math.max(
-                      12,
-                      Math.round(
-                        (goldPortfolio.weightedCurrentRatePerGram /
-                          maxComparisonBar) *
-                          100
-                      )
-                    )}%`,
-                  }}
-                  className="h-full rounded-full bg-accent transition-all duration-500"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/10 text-[11px]">
+          {/* Continuous Stacked Purity Ribbon + Clean Hairline Karat Ledger */}
+          <div className="space-y-2.5">
+            <div className="h-2 w-full rounded-full bg-subtle border border-border overflow-hidden flex gap-0.5">
               {goldPortfolio.totalGrams > 0 ? (
-                <>
-                  <span className="text-ink-faint">
-                    Spread across {goldPortfolio.totalGrams.toFixed(2)}g
-                  </span>
-                  <span
-                    className={`font-semibold ${
-                      buySpreadPerGram >= 0 ? "text-accent-soft" : "text-white"
-                    }`}
-                  >
-                    {buySpreadPerGram >= 0 ? "+" : ""}
-                    {formatMoney(Math.round(buySpreadPerGram), "INR")}/g
-                  </span>
-                </>
+                purityAllocations.map((tier) =>
+                  tier.sharePct > 0 ? (
+                    <div
+                      key={`seg-${tier.karat}`}
+                      style={{ width: `${Math.max(4, tier.sharePct)}%` }}
+                      className={`h-full ${tier.dotClass} transition-all duration-500`}
+                      title={`${tier.label}: ${tier.grams.toFixed(2)}g (${tier.sharePct}%)`}
+                    />
+                  ) : null
+                )
               ) : (
-                <>
-                  <span className="text-ink-faint">
-                    Log a purchase to track gain/g
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onOpenEntry("gold")}
-                    className="px-2.5 py-1 rounded-full bg-accent text-white text-[10px] font-semibold hover:opacity-95 transition inline-flex items-center gap-1 shrink-0"
-                  >
-                    <Plus className="w-3 h-3" />
-                    Buy Gold
-                  </button>
-                </>
+                <div className="w-full h-full flex gap-0.5 opacity-45">
+                  <div className="flex-1 bg-accent" />
+                  <div className="flex-1 bg-ink" />
+                  <div className="flex-1 bg-accent-soft" />
+                </div>
               )}
             </div>
+
+            <div className="divide-y divide-border/70">
+              {purityAllocations.map((tier) => (
+                <div
+                  key={tier.karat}
+                  className="py-2 flex items-center justify-between gap-2 text-xs"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      className={`w-2.5 h-2.5 rounded-full shrink-0 ${tier.dotClass}`}
+                    />
+                    <span className="font-semibold text-ink">{tier.label}</span>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-subtle border border-border text-ink-muted">
+                      {tier.grade}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3 shrink-0 tabular-nums">
+                    <span className="text-ink-muted text-[11px]">
+                      {tier.grams > 0
+                        ? `${tier.grams.toFixed(2)}g (${tier.pavans.toFixed(2)}p)`
+                        : "0.00g"}
+                    </span>
+                    <span className="font-bold text-ink min-w-[78px] text-right">
+                      {tier.grams > 0
+                        ? formatMoney(tier.valuation, "INR", { compact: true })
+                        : `${formatMoney(
+                            Math.round(tier.rate * unitMultiplier),
+                            "INR"
+                          )}${unitSuffix}`}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
 
-          {/* Karat Allocation Trio */}
-          <div className="grid grid-cols-3 gap-2.5">
-            {purityAllocations.map((tier) => (
-              <div
-                key={tier.karat}
-                className="rounded-2xl bg-subtle/80 border border-border p-3 flex flex-col justify-between gap-2"
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-[11px] font-semibold text-ink">
-                    {tier.karat}K
-                  </span>
-                  <span className="px-1.5 py-0.5 rounded-full bg-surface border border-border text-[9px] font-semibold text-ink-muted">
-                    {goldPortfolio.totalGrams > 0
-                      ? `${tier.sharePct}%`
-                      : tier.label.split(" ")[1]}
-                  </span>
-                </div>
-                <div>
-                  <p className="text-sm font-bold text-ink tracking-tight">
-                    {tier.grams.toFixed(2)}g
-                  </p>
-                  <p className="text-[10px] text-ink-muted truncate mt-0.5">
-                    {tier.grams > 0
-                      ? formatMoney(tier.valuation, "INR", { compact: true })
-                      : `₹${tier.rate.toLocaleString("en-IN")}/g`}
-                  </p>
-                </div>
-                <div className="h-1 w-full rounded-full bg-border overflow-hidden">
-                  <div
-                    style={{
-                      width: `${
-                        goldPortfolio.totalGrams > 0
-                          ? Math.max(tier.grams > 0 ? 12 : 0, tier.sharePct)
-                          : 0
-                      }%`,
-                    }}
-                    className="h-full rounded-full bg-accent transition-all duration-500"
-                  />
-                </div>
+          {/* Interactive What-If Spot Target Simulator */}
+          <div className="rounded-2xl bg-ink text-white p-3.5 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-3.5 h-3.5 text-accent-soft" />
+                <span className="text-[11px] font-semibold">
+                  {goldPortfolio.totalGrams > 0
+                    ? "Portfolio Spot Simulator"
+                    : "1 Pavan (22K) Target Simulator"}
+                </span>
               </div>
-            ))}
+              <span className="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-bold text-accent-soft tabular-nums">
+                {whatIfPct >= 0 ? `+${whatIfPct}%` : `${whatIfPct}%`}
+              </span>
+            </div>
+
+            <input
+              type="range"
+              min={-10}
+              max={25}
+              step={1}
+              value={whatIfPct}
+              onChange={(e) => setWhatIfPct(Number(e.target.value))}
+              aria-label="Simulate gold spot change percentage"
+              className="w-full h-1.5 rounded-full accent-[#DD5B3E] cursor-pointer"
+            />
+
+            <div className="flex items-center justify-between text-[11px] pt-0.5 tabular-nums">
+              <span className="text-ink-faint">
+                Projected {goldPortfolio.totalGrams > 0 ? "vault" : "1 Pavan"}
+              </span>
+              <span className="font-bold text-white">
+                {formatMoney(Math.round(simulatorProjected), "INR")}{" "}
+                <span className="text-accent-soft font-semibold">
+                  ({simulatorDelta >= 0 ? "+" : ""}
+                  {formatMoney(Math.round(simulatorDelta), "INR")})
+                </span>
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* Right: Interactive Market Rate Pulse & Snapshot History */}
+        {/* Right: Market Rate Terminal & Hybrid Capsule Chart */}
         <div className="lg:col-span-7 bg-surface rounded-bento border border-border shadow-card p-5 flex flex-col justify-between gap-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h3 className="text-sm font-semibold text-ink">
-                Market Rate Pulse
-              </h3>
-              <p className="text-xs text-ink-muted mt-0.5">
-                Recorded live &amp; manual TN / Spot price snapshots
-              </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-accent animate-pulse shrink-0" />
+              <div>
+                <h3 className="text-sm font-semibold text-ink">
+                  Market Rate Terminal
+                </h3>
+                <p className="text-xs text-ink-muted">
+                  {state.preferences.goldMarketLabel || "Tamil Nadu Market"}
+                </p>
+              </div>
             </div>
 
             <div className="flex items-center gap-2 flex-wrap">
@@ -660,7 +746,7 @@ export function SavingsAssetsView({
                     role="tab"
                     aria-selected={selectedPulseKarat === k}
                     onClick={() => setSelectedPulseKarat(k)}
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition ${
+                    className={`px-3 py-1 rounded-full text-[11px] font-semibold transition ${
                       selectedPulseKarat === k
                         ? "bg-ink text-white shadow-sm"
                         : "text-ink-muted hover:text-ink"
@@ -671,94 +757,120 @@ export function SavingsAssetsView({
                 ))}
               </div>
 
-              <div
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${
-                  pulseStats.delta >= 0
-                    ? "bg-accent-pale text-accent"
-                    : "bg-subtle border border-border text-ink"
-                }`}
+              <button
+                type="button"
+                onClick={() =>
+                  refreshLiveGoldRates({
+                    mode: sourceMode,
+                    dutyPremiumPercent: dutyPercent,
+                  })
+                }
+                disabled={goldFetching}
+                className="px-3 py-1 rounded-full bg-subtle border border-border text-[11px] font-semibold text-ink hover:border-accent transition inline-flex items-center gap-1.5 disabled:opacity-60"
+                title="Sync live market snapshot"
               >
-                {pulseStats.delta >= 0 ? (
-                  <TrendingUp className="w-3.5 h-3.5" />
-                ) : (
-                  <TrendingDown className="w-3.5 h-3.5" />
-                )}
-                <span>
-                  {pulseStats.delta >= 0 ? "+" : ""}
-                  {Math.round(pulseStats.delta)} ₹/g ({pulseStats.deltaPct.toFixed(2)}%)
-                </span>
-              </div>
+                <RefreshCw
+                  className={`w-3 h-3 text-accent ${
+                    goldFetching ? "animate-spin" : ""
+                  }`}
+                />
+                {goldFetching ? "Syncing" : "Sync"}
+              </button>
             </div>
           </div>
 
-          {/* Interactive Spotlight Bar + High/Low Range */}
-          {activeSnapshot && (
-            <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-subtle/80 border border-border">
-              <div className="flex items-center gap-2.5">
-                <span className="w-2 h-2 rounded-full bg-accent shrink-0" />
-                <div className="text-xs">
-                  <span className="font-semibold text-ink">
-                    {activeSnapshot.date}
-                  </span>
-                  <span className="text-ink-muted ml-2">
-                    {selectedPulseKarat}K:{" "}
-                    <strong className="text-ink">
-                      ₹
-                      {activeSnapshot[karatKey(selectedPulseKarat)].toLocaleString(
-                        "en-IN"
-                      )}
-                      /g
-                    </strong>
-                  </span>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 text-[11px] text-ink-muted">
-                <span>
-                  Pavan: ₹{(activeSnapshot.rate22k * 8).toLocaleString("en-IN")}
+          {/* Editorial Hero Price Readout + Selected Snapshot Meta */}
+          <div className="flex flex-wrap items-end justify-between gap-3 pb-3 border-b border-border/80">
+            <div>
+              <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+                {selectedPulseKarat}K Gold ·{" "}
+                {unitMode === "pavan" ? "1 Pavan (8g)" : "Per Gram"}
+              </p>
+              <div className="flex items-baseline gap-2.5 mt-1 flex-wrap">
+                <span className="text-3xl sm:text-[34px] font-bold tracking-tight text-ink tabular-nums leading-none">
+                  ₹{Math.round(activeHeadlineRate).toLocaleString("en-IN")}
                 </span>
-                <span className="px-2 py-0.5 rounded-full bg-surface border border-border text-[10px] font-medium capitalize text-ink-muted">
-                  {activeSnapshot.source.replace("_", " ")}
+                <span className="text-xs font-medium text-ink-muted">
+                  {unitSuffix}
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold tabular-nums ${
+                    pulseStats.delta >= 0
+                      ? "bg-accent-pale text-accent"
+                      : "bg-subtle border border-border text-ink"
+                  }`}
+                >
+                  {pulseStats.delta >= 0 ? (
+                    <TrendingUp className="w-3 h-3" />
+                  ) : (
+                    <TrendingDown className="w-3 h-3" />
+                  )}
+                  {pulseStats.delta >= 0 ? "+" : ""}
+                  {Math.round(pulseStats.delta).toLocaleString("en-IN")} (
+                  {pulseStats.deltaPct.toFixed(2)}%)
                 </span>
               </div>
             </div>
-          )}
 
-          {/* Smooth Interactive Area Chart */}
-          <div className="px-1">
+            {activeSnapshot && (
+              <div className="flex items-center gap-2 text-[11px]">
+                <span className="px-2.5 py-1 rounded-full bg-subtle border border-border font-semibold text-ink">
+                  {activeSnapshot.date}
+                </span>
+                <span className="px-2.5 py-1 rounded-full bg-subtle border border-border text-ink-muted capitalize">
+                  {activeSnapshot.source.replace("_", " ")}
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* Hybrid Capsule Column + Area Spline Chart */}
+          <div className="rounded-2xl bg-subtle/50 border border-border/80 px-3 pt-3 pb-2">
             <GoldPulseChart
               points={pulsePoints}
               activeDate={activeSnapshot?.date ?? null}
               onSelectDate={(d) => setSelectedSnapDate(d)}
             />
-            <div className="flex items-center justify-between text-[10px] text-ink-muted pt-1 px-1">
-              <span>Low ₹{pulseStats.low.toLocaleString("en-IN")}/g</span>
+            <div className="flex items-center justify-between text-[10px] text-ink-muted pt-1.5 border-t border-border/70 px-1 tabular-nums">
               <span>
-                {pulseSnapshots.length} snapshot
-                {pulseSnapshots.length === 1 ? "" : "s"} recorded
+                Low ₹{Math.round(pulseStats.low).toLocaleString("en-IN")}
+                {unitSuffix}
               </span>
-              <span>High ₹{pulseStats.high.toLocaleString("en-IN")}/g</span>
+              <span>
+                Range Δ ₹
+                {Math.round(pulseStats.high - pulseStats.low).toLocaleString(
+                  "en-IN"
+                )}
+              </span>
+              <span>
+                High ₹{Math.round(pulseStats.high).toLocaleString("en-IN")}
+                {unitSuffix}
+              </span>
             </div>
           </div>
 
-          {/* Selectable Recent Snapshots Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {/* Adaptive Selectable Snapshot Timeline */}
+          <div className={`grid ${snapshotGridClass} gap-2.5`}>
             {recentSnapshots.map((snap) => {
               const isSelected = activeSnapshot?.date === snap.date;
-              const rate = snap[karatKey(selectedPulseKarat)];
+              const rate = snap[karatKey(selectedPulseKarat)] * unitMultiplier;
+              const secondaryRate =
+                (selectedPulseKarat === 24 ? snap.rate22k : snap.rate24k) *
+                unitMultiplier;
               return (
                 <button
                   key={snap.date}
                   type="button"
                   onClick={() => setSelectedSnapDate(snap.date)}
                   onMouseEnter={() => setSelectedSnapDate(snap.date)}
-                  className={`rounded-2xl border px-3 py-2 text-left transition ${
+                  className={`rounded-2xl border px-3.5 py-2.5 text-left transition ${
                     isSelected
-                      ? "bg-accent-pale/55 border-accent"
+                      ? "bg-accent-pale/60 border-accent shadow-sm"
                       : "bg-subtle/60 border-border hover:border-ink-faint"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-[10px] text-ink-muted">
+                    <span className="text-[10px] font-medium text-ink-muted">
                       {snap.date}
                     </span>
                     <span
@@ -767,13 +879,12 @@ export function SavingsAssetsView({
                       }`}
                     />
                   </div>
-                  <p className="text-xs font-bold text-ink mt-0.5">
-                    ₹{rate.toLocaleString("en-IN")}
+                  <p className="text-sm font-bold text-ink mt-1 tabular-nums">
+                    ₹{Math.round(rate).toLocaleString("en-IN")}
                   </p>
-                  <p className="text-[10px] text-ink-muted truncate mt-0.5">
-                    {selectedPulseKarat === 24
-                      ? `22K ₹${snap.rate22k.toLocaleString("en-IN")}`
-                      : `24K ₹${snap.rate24k.toLocaleString("en-IN")}`}
+                  <p className="text-[10px] text-ink-muted truncate mt-0.5 tabular-nums">
+                    {selectedPulseKarat === 24 ? "22K" : "24K"} ₹
+                    {Math.round(secondaryRate).toLocaleString("en-IN")}
                   </p>
                 </button>
               );

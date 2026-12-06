@@ -272,7 +272,71 @@ export interface GoldPulsePoint {
   value: number;
 }
 
-/** Interactive area spline chart for gold rate snapshots with selectable nodes. */
+function formatShortChartDate(isoDate: string): string {
+  const parts = isoDate.split("-");
+  if (parts.length !== 3) return isoDate;
+  const monthNames = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+  ];
+  const m = Number(parts[1]) - 1;
+  const d = Number(parts[2]);
+  return `${monthNames[m] ?? parts[1]} ${Number.isFinite(d) ? d : parts[2]}`;
+}
+
+/** Semi-circular precision gauge comparing Avg Cost vs Live Market Spot. */
+export function CostEdgeArcGauge({
+  ratio,
+  hasHoldings,
+}: {
+  ratio: number;
+  hasHoldings: boolean;
+}) {
+  const radius = 64;
+  const arcLength = Math.PI * radius;
+  const normalized = hasHoldings
+    ? Math.max(0.15, Math.min(1, (ratio - 0.5) / 1.0))
+    : 0.68;
+  const dashOffset = arcLength * (1 - normalized);
+
+  return (
+    <div className="relative w-[176px] h-[108px] flex items-end justify-center shrink-0 mx-auto sm:mx-0">
+      <svg
+        viewBox="0 0 176 108"
+        className="w-full h-full overflow-visible"
+        aria-hidden="true"
+      >
+        <path
+          d="M 24 92 A 64 64 0 0 1 152 92"
+          fill="none"
+          stroke="#EAEAE7"
+          strokeWidth="12"
+          strokeLinecap="round"
+        />
+        <path
+          d="M 24 92 A 64 64 0 0 1 152 92"
+          fill="none"
+          stroke={hasHoldings ? "#DD5B3E" : "#141414"}
+          strokeWidth="12"
+          strokeLinecap="round"
+          strokeDasharray={arcLength}
+          strokeDashoffset={dashOffset}
+          className="transition-all duration-500"
+        />
+      </svg>
+      <div className="absolute bottom-2 inset-x-0 flex flex-col items-center text-center">
+        <span className="text-2xl font-bold tracking-tight text-ink tabular-nums leading-none">
+          {hasHoldings ? `${ratio.toFixed(2)}×` : "Spot"}
+        </span>
+        <span className="text-[10px] font-medium uppercase tracking-wider text-ink-muted mt-1">
+          {hasHoldings ? "Value Multiple" : "Benchmark"}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** Hybrid capsule-column + area-spline chart for market rate snapshots. */
 export function GoldPulseChart({
   points,
   activeDate,
@@ -300,18 +364,25 @@ export function GoldPulseChart({
   const min = Math.min(...values);
   const max = Math.max(...values);
   const span = max - min;
-  const width = 360;
-  const height = 112;
-  const padX = 12;
-  const padY = 16;
+  const width = 420;
+  const height = 152;
+  const padX = 34;
+  const padTop = 18;
+  const baseY = 122;
+  const plotH = baseY - padTop;
 
   const coords = safePts.map((pt, idx) => {
     const x =
       padX + (idx / Math.max(1, safePts.length - 1)) * (width - padX * 2);
-    const ratio = span === 0 ? 0.5 : (pt.value - min) / span;
-    const y = height - padY - ratio * (height - padY * 2);
-    return { ...pt, x, y, isSynthetic: pt.date.endsWith("-prev") || pt.date.startsWith("baseline-") };
+    const ratio = span === 0 ? 0.55 : (pt.value - min) / span;
+    const y = baseY - 14 - ratio * (plotH - 22);
+    const isSynthetic =
+      pt.date.endsWith("-prev") || pt.date.startsWith("baseline-");
+    return { ...pt, x, y, isSynthetic };
   });
+
+  const realCoords = coords.filter((pt) => !pt.isSynthetic);
+  const barWidth = Math.min(28, Math.max(10, Math.round(130 / Math.max(2, realCoords.length))));
 
   const linePath = coords
     .map((pt, i) => {
@@ -324,36 +395,60 @@ export function GoldPulseChart({
 
   const first = coords[0];
   const last = coords[coords.length - 1];
-  const areaPath = `${linePath} L ${last.x.toFixed(1)} ${height - 4} L ${first.x.toFixed(1)} ${height - 4} Z`;
+  const areaPath = `${linePath} L ${last.x.toFixed(1)} ${baseY} L ${first.x.toFixed(1)} ${baseY} Z`;
 
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
-      className="w-full h-28 overflow-visible select-none"
+      className="w-full h-40 overflow-visible select-none"
       role="img"
       aria-label="Gold market rate history chart"
     >
       <defs>
         <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#DD5B3E" stopOpacity="0.24" />
+          <stop offset="0%" stopColor="#DD5B3E" stopOpacity="0.22" />
           <stop offset="100%" stopColor="#DD5B3E" stopOpacity="0.01" />
         </linearGradient>
       </defs>
 
-      {[padY, height / 2, height - padY].map((yPos, idx) => (
+      {[padTop, padTop + plotH * 0.5, baseY].map((yPos, idx) => (
         <line
           key={idx}
-          x1={padX}
+          x1={10}
           y1={yPos}
-          x2={width - padX}
+          x2={width - 10}
           y2={yPos}
           stroke="#EAEAE7"
           strokeWidth="1"
-          strokeDasharray="3 4"
+          strokeDasharray={idx === 2 ? undefined : "3 4"}
         />
       ))}
 
       <path d={areaPath} fill={`url(#${gradId})`} />
+
+      {/* Subtle vertical capsule stems under each recorded snapshot */}
+      {realCoords.map((pt, idx) => {
+        const isSelected = activeDate
+          ? pt.date === activeDate
+          : idx === realCoords.length - 1;
+        const barHeight = Math.max(10, baseY - pt.y);
+        return (
+          <rect
+            key={`bar-${pt.date}`}
+            x={pt.x - barWidth / 2}
+            y={pt.y}
+            width={barWidth}
+            height={barHeight}
+            rx={Math.min(8, barWidth / 2)}
+            fill={isSelected ? "#F4BFB2" : "#FBECE8"}
+            opacity={isSelected ? 0.85 : 0.65}
+            className="transition-all duration-300 cursor-pointer"
+            onClick={() => onSelectDate?.(pt.date)}
+            onMouseEnter={() => onSelectDate?.(pt.date)}
+          />
+        );
+      })}
+
       <path
         d={linePath}
         fill="none"
@@ -363,47 +458,46 @@ export function GoldPulseChart({
         strokeLinejoin="round"
       />
 
-      {coords
-        .filter((pt) => !pt.isSynthetic)
-        .map((pt, idx, arr) => {
-          const isSelected = activeDate
-            ? pt.date === activeDate
-            : idx === arr.length - 1;
-          return (
-            <g
-              key={pt.date}
-              className="cursor-pointer"
-              onClick={() => onSelectDate?.(pt.date)}
-              onMouseEnter={() => onSelectDate?.(pt.date)}
-            >
-              {isSelected && (
-                <line
-                  x1={pt.x}
-                  y1={padY - 4}
-                  x2={pt.x}
-                  y2={height - 6}
-                  stroke="#F4BFB2"
-                  strokeWidth="1.5"
-                  strokeDasharray="2 3"
-                />
-              )}
-              <circle
-                cx={pt.x}
-                cy={pt.y}
-                r={isSelected ? 10 : 7}
-                fill="transparent"
-              />
-              <circle
-                cx={pt.x}
-                cy={pt.y}
-                r={isSelected ? 5 : 3.5}
-                fill={isSelected ? "#141414" : "#DD5B3E"}
-                stroke="#FFFFFF"
-                strokeWidth="2"
-              />
-            </g>
-          );
-        })}
+      {realCoords.map((pt, idx) => {
+        const isSelected = activeDate
+          ? pt.date === activeDate
+          : idx === realCoords.length - 1;
+        const showLabel =
+          realCoords.length <= 6 ||
+          idx === 0 ||
+          idx === realCoords.length - 1 ||
+          isSelected;
+        return (
+          <g
+            key={pt.date}
+            className="cursor-pointer"
+            onClick={() => onSelectDate?.(pt.date)}
+            onMouseEnter={() => onSelectDate?.(pt.date)}
+          >
+            <circle cx={pt.x} cy={pt.y} r={12} fill="transparent" />
+            <circle
+              cx={pt.x}
+              cy={pt.y}
+              r={isSelected ? 5.5 : 4}
+              fill={isSelected ? "#141414" : "#DD5B3E"}
+              stroke="#FFFFFF"
+              strokeWidth="2.2"
+            />
+            {showLabel && (
+              <text
+                x={pt.x}
+                y={height - 8}
+                textAnchor="middle"
+                fontSize="10"
+                fontWeight={isSelected ? "600" : "500"}
+                fill={isSelected ? "#141414" : "#7E7E7C"}
+              >
+                {formatShortChartDate(pt.date)}
+              </text>
+            )}
+          </g>
+        );
+      })}
     </svg>
   );
 }
