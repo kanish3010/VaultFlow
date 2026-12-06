@@ -279,41 +279,49 @@ export function DashboardView({
 
   return (
     <div className="space-y-4">
-      {/* Row 1: Compact Light Capsule Strip + Click-to-Expand Detail Sheet */}
+      {/* Row 1: Breathable Capsule Strip (2+1 on mobile, 3-col on tablet/desktop) */}
       <div className="space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           {capsules.map((cap) => {
             const isOpen = expandedCard === cap.key;
+            const spanClass =
+              cap.key === "vault" ? "col-span-2 sm:col-span-1" : "col-span-1";
             return (
               <button
                 key={cap.key}
                 type="button"
                 onClick={() => toggleCard(cap.key)}
                 aria-expanded={isOpen}
-                className={`rounded-full px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-left transition-all group ${
+                className={`${spanClass} rounded-full px-3 py-2 flex items-center justify-between gap-2 text-left transition-all group ${
                   isOpen
                     ? "neu-inset ring-2 ring-accent/35"
                     : "neu-pill hover:ring-1 hover:ring-accent/30"
                 }`}
               >
-                <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex items-center gap-2 min-w-0">
                   <span
-                    className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
+                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center shrink-0 ${
                       cap.key === "vault"
                         ? "neu-primary"
                         : "neu-knob text-accent"
                     }`}
                   >
-                    <cap.Icon className="w-4 h-4" />
+                    <cap.Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   </span>
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 text-[11px] text-ink-muted leading-tight">
+                    <div className="flex items-center gap-1 text-[10px] sm:text-[11px] text-ink-muted leading-tight">
                       <span className="font-semibold text-ink truncate">
                         {cap.title}
                       </span>
-                      <span className="truncate text-ink-faint">· {cap.meta}</span>
+                      <span
+                        className={`truncate text-ink-faint ${
+                          cap.key !== "vault" ? "hidden sm:inline" : ""
+                        }`}
+                      >
+                        · {cap.meta}
+                      </span>
                     </div>
-                    <p className="text-base sm:text-lg font-bold tracking-tight text-ink tabular-nums leading-tight mt-0.5 truncate">
+                    <p className="text-sm sm:text-base font-bold tracking-tight text-ink tabular-nums leading-tight mt-0.5 truncate">
                       <span className="text-accent mr-0.5">
                         {cap.currency === "INR" ? "₹" : ""}
                       </span>
@@ -323,13 +331,13 @@ export function DashboardView({
                 </div>
 
                 <span
-                  className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                  className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center shrink-0 transition-all ${
                     isOpen
                       ? "neu-primary rotate-45"
                       : "neu-knob text-ink-muted group-hover:text-accent"
                   }`}
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                 </span>
               </button>
             );
@@ -338,7 +346,7 @@ export function DashboardView({
 
         {/* Expanded Vault / Bank Details Sheet */}
         {expandedCard === "vault" && (
-          <div className="rounded-3xl bg-surface border border-accent/35 shadow-card p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div className="rounded-3xl neu-card ring-1 ring-accent/30 p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
             <div className="lg:col-span-5 space-y-3">
               <div className="space-y-1.5">
                 <p className="text-[11px] font-medium text-ink-muted">
@@ -590,7 +598,7 @@ export function DashboardView({
 
         {/* Expanded Income / Expense Quick Entry & Period Sheet */}
         {activeFlowCard && (
-          <div className="rounded-3xl bg-surface border border-accent/35 shadow-card p-4 space-y-3">
+          <div className="rounded-3xl neu-card ring-1 ring-accent/30 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold text-ink">
                 {activeFlowCard === "income"

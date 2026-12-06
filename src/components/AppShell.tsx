@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ArrowLeftRight,
   BarChart3,
@@ -18,11 +18,6 @@ import {
   UserPlus,
 } from "lucide-react";
 import { useFinance } from "@/context/FinanceContext";
-import {
-  computeAllPeriodSummaries,
-  formatMoney,
-  getLocalDateIso,
-} from "@/lib/finance-math";
 import type { AppView, FlowType } from "@/types/finance";
 import { DashboardView } from "@/components/DashboardView";
 import { VaultFlowLogo } from "@/components/VaultFlowLogo";
@@ -102,21 +97,7 @@ export function AppShell() {
   const today = new Date();
   const dayNum = today.getDate();
   const weekday = today.toLocaleDateString("en-US", { weekday: "short" });
-  const monthName = today.toLocaleDateString("en-US", { month: "long" });
-  const todayIso = getLocalDateIso(today);
-
-  const monthSummary = useMemo(() => {
-    const periods = computeAllPeriodSummaries(state, "all", todayIso);
-    return (
-      periods.find((p) => p.period === "monthly") ?? {
-        income: 0,
-        expense: 0,
-        saving: 0,
-        net: 0,
-        count: 0,
-      }
-    );
-  }, [state, todayIso]);
+  const monthShort = today.toLocaleDateString("en-US", { month: "short" });
 
   return (
     <div className="min-h-screen bg-canvas text-ink pb-24 lg:pb-8">
@@ -372,63 +353,37 @@ export function AppShell() {
           </div>
         )}
 
-        {/* Date & Quick Context Pills Strip */}
-        <section className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <div className="flex items-center gap-3 pr-1">
-              <div className="w-14 h-14 rounded-full neu-knob flex items-center justify-center text-lg font-bold text-ink">
-                {dayNum}
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-ink">{weekday},</p>
-                <p className="text-xs text-ink-muted">{monthName}</p>
-              </div>
+        {/* Unified Airy Hero Strip */}
+        <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-ink">
+              Track every rupee clearly
+            </h1>
+            <p className="text-xs sm:text-sm text-ink-muted">
+              Incomes, expenses, Bank FDs &amp; Gold in one flow
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="px-3 py-1.5 rounded-full neu-inset inline-flex items-center gap-2 text-xs text-ink-muted">
+              <span className="font-bold text-ink">{dayNum}</span>
+              <span>
+                {weekday}, {monthShort}
+              </span>
             </div>
 
-            {/* Monthly Outflow & Activity Pill */}
-            <button
-              type="button"
-              onClick={() => setActiveView("analytics")}
-              className="px-3.5 py-2.5 rounded-full neu-pill hover:text-accent transition inline-flex items-center gap-2 text-xs tabular-nums"
-              title="Open Monthly Monitor & Analytics"
-            >
-              <span className="text-ink-muted">{monthName.slice(0, 3)} spent</span>
-              <span className="font-bold text-ink">
-                {formatMoney(monthSummary.expense, state.preferences.primaryCurrency, {
-                  compact: true,
-                })}
-              </span>
-              <span className="px-2 py-0.5 rounded-full neu-inset text-[10px] font-medium text-ink-muted">
-                {monthSummary.count} tx
-              </span>
-            </button>
-
-            {/* Live 22K Gold Ticker Pill */}
             <button
               type="button"
               onClick={() => setActiveView("savings")}
-              className="px-3.5 py-2.5 rounded-full neu-pill hover:text-accent transition inline-flex items-center gap-2 text-xs tabular-nums"
+              className="px-3 py-1.5 rounded-full neu-pill hover:text-accent transition inline-flex items-center gap-1.5 text-xs tabular-nums"
               title="Open FD & Gold Market Terminal"
             >
-              <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
               <TrendingUp className="w-3.5 h-3.5 text-accent" />
               <span className="text-ink-muted">22K</span>
               <span className="font-bold text-ink">
                 ₹{state.preferences.goldRate22kPerGram.toLocaleString("en-IN")}/g
               </span>
             </button>
-          </div>
-
-          <div className="flex items-center gap-3 lg:flex-row-reverse">
-            <VaultFlowLogo className="w-10 h-10 shrink-0 shadow-soft rounded-full" />
-            <div className="lg:text-right">
-              <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-ink">
-                Track every rupee clearly
-              </h1>
-              <p className="text-sm sm:text-base text-ink-faint">
-                Incomes, expenses, Bank FDs &amp; Gold in one flow
-              </p>
-            </div>
           </div>
         </section>
 
