@@ -2,9 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import {
-  ArrowDownLeft,
   ArrowLeftRight,
-  ArrowUpRight,
   BarChart3,
   Check,
   Cloud,
@@ -347,26 +345,6 @@ export function AppShell() {
                 <p className="text-xs font-semibold text-ink">{weekday},</p>
                 <p className="text-xs text-ink-muted">{monthName}</p>
               </div>
-            </div>
-
-            {/* Split Quick-Log Pill (+ Income / - Expense) */}
-            <div className="bg-surface rounded-full border border-border shadow-card p-1 inline-flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => openEntry("transaction", "income")}
-                className="px-3.5 py-2 rounded-full bg-accent-pale text-accent text-xs font-semibold hover:bg-accent hover:text-white transition inline-flex items-center gap-1.5"
-              >
-                <ArrowDownLeft className="w-3.5 h-3.5" />
-                Income
-              </button>
-              <button
-                type="button"
-                onClick={() => openEntry("transaction", "expense")}
-                className="px-3.5 py-2 rounded-full bg-ink text-white text-xs font-semibold hover:opacity-90 transition inline-flex items-center gap-1.5"
-              >
-                <ArrowUpRight className="w-3.5 h-3.5" />
-                Expense
-              </button>
             </div>
 
             {/* Monthly Outflow & Activity Pill */}
