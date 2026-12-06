@@ -131,7 +131,7 @@ export function CloudSyncView() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {/* Multi-User & Google Accounts Switcher */}
       <div className="neu-card rounded-bento p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -260,7 +260,7 @@ export function CloudSyncView() {
         </form>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Cloud Sync & Supabase Auth */}
         <div className="lg:col-span-7 neu-card rounded-bento p-5 space-y-4">
           <div className="flex items-start justify-between gap-3">

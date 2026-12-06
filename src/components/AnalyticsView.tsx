@@ -113,7 +113,7 @@ export function AnalyticsView({
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {/* Header & Timeframe Selector */}
       <div className="flex flex-wrap items-center justify-between gap-3 neu-card rounded-bento p-5">
         <div>
@@ -508,7 +508,7 @@ export function AnalyticsView({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Cash Flow Summary */}
         <div className="lg:col-span-4 neu-card rounded-bento p-5 flex flex-col items-center justify-between gap-4">
           <div className="w-full flex items-center justify-between">

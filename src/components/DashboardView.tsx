@@ -278,10 +278,10 @@ export function DashboardView({
     : [];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {/* Row 1: Breathable Capsule Strip (2+1 on mobile, 3-col on tablet/desktop) */}
-      <div className="space-y-3">
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-5">
           {capsules.map((cap) => {
             const isOpen = expandedCard === cap.key;
             const spanClass =
@@ -827,26 +827,26 @@ export function DashboardView({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-            <div className="rounded-2xl bg-subtle/70 border border-border/80 px-4 py-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 sm:gap-4 pt-1">
+            <div className="rounded-2xl neu-inset px-4 py-3">
               <p className="text-[11px] text-ink-muted">Income</p>
               <p className="text-base font-bold text-accent mt-0.5">
                 +{formatMoney(activePeriodSummary.income, metrics.targetCurrency)}
               </p>
             </div>
-            <div className="rounded-2xl bg-subtle/70 border border-border/80 px-4 py-3">
+            <div className="rounded-2xl neu-inset px-4 py-3">
               <p className="text-[11px] text-ink-muted">Expenses</p>
               <p className="text-base font-bold text-ink mt-0.5">
                 -{formatMoney(activePeriodSummary.expense, metrics.targetCurrency)}
               </p>
             </div>
-            <div className="rounded-2xl bg-subtle/70 border border-border/80 px-4 py-3">
+            <div className="rounded-2xl neu-inset px-4 py-3">
               <p className="text-[11px] text-ink-muted">Saved (FD / Gold)</p>
               <p className="text-base font-bold text-ink mt-0.5">
                 {formatMoney(activePeriodSummary.saving, metrics.targetCurrency)}
               </p>
             </div>
-            <div className="rounded-2xl bg-subtle/70 border border-border/80 px-4 py-3">
+            <div className="rounded-2xl neu-inset px-4 py-3">
               <p className="text-[11px] text-ink-muted">Net Flow</p>
               <p className="text-base font-bold text-ink mt-0.5">
                 {formatMoney(activePeriodSummary.net, metrics.targetCurrency)}
@@ -857,7 +857,7 @@ export function DashboardView({
       )}
 
       {/* Row 2 Bento Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Concentric Nested Circles Card (mirrors "Annual profits") */}
         <div className="lg:col-span-4 neu-card rounded-bento p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2 mb-2">
@@ -1056,18 +1056,18 @@ export function DashboardView({
       </div>
 
       {/* Quick Asset Summary Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
         <button
           type="button"
           onClick={() => onNavigate("transactions")}
-          className="bg-surface rounded-2xl border border-border p-4 flex items-center justify-between hover:border-accent transition text-left"
+          className="neu-card rounded-2xl p-4 flex items-center justify-between hover:ring-1 hover:ring-accent/40 transition text-left"
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-subtle flex items-center justify-center">
+            <div className="w-9 h-9 rounded-full neu-knob flex items-center justify-center">
               <Wallet className="w-4 h-4 text-ink" />
             </div>
             <div>
-              <p className="text-xs text-ink-muted">Liquid Cash & Bank</p>
+              <p className="text-xs text-ink-muted">Liquid Cash &amp; Bank</p>
               <p className="text-sm font-bold text-ink">
                 {formatMoney(metrics.liquidBalance, metrics.targetCurrency)}
               </p>
@@ -1079,10 +1079,10 @@ export function DashboardView({
         <button
           type="button"
           onClick={() => onNavigate("savings")}
-          className="bg-surface rounded-2xl border border-border p-4 flex items-center justify-between hover:border-accent transition text-left"
+          className="neu-card rounded-2xl p-4 flex items-center justify-between hover:ring-1 hover:ring-accent/40 transition text-left"
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-subtle flex items-center justify-center">
+            <div className="w-9 h-9 rounded-full neu-knob flex items-center justify-center">
               <Landmark className="w-4 h-4 text-ink" />
             </div>
             <div>
@@ -1102,10 +1102,10 @@ export function DashboardView({
         <button
           type="button"
           onClick={() => onNavigate("savings")}
-          className="bg-surface rounded-2xl border border-border p-4 flex items-center justify-between hover:border-accent transition text-left"
+          className="neu-card rounded-2xl p-4 flex items-center justify-between hover:ring-1 hover:ring-accent/40 transition text-left"
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-accent-pale flex items-center justify-center">
+            <div className="w-9 h-9 rounded-full neu-knob flex items-center justify-center">
               <Sparkles className="w-4 h-4 text-accent" />
             </div>
             <div>

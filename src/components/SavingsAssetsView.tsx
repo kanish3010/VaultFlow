@@ -238,9 +238,9 @@ export function SavingsAssetsView({
       : "grid-cols-2 sm:grid-cols-4";
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Row 1: FD Summary + Gold Investment Ratio + Live 24K/22K/18K Gold Rates */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-4 neu-card rounded-bento p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -499,7 +499,7 @@ export function SavingsAssetsView({
       </div>
 
       {/* Row 2: Gold Intelligence Studio (Precision Position + Market Terminal) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left: Gold Position Gauge, Karat Composition & What-If Simulator */}
         <div className="lg:col-span-5 neu-card rounded-bento p-5 flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between gap-2 flex-wrap">

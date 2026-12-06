@@ -100,11 +100,11 @@ export function AppShell() {
   const monthShort = today.toLocaleDateString("en-US", { month: "short" });
 
   return (
-    <div className="min-h-screen bg-canvas text-ink pb-24 lg:pb-8">
-      <div className="max-w-[1380px] mx-auto px-3 sm:px-6 pt-4 sm:pt-6">
+    <div className="min-h-screen bg-canvas text-ink pb-24 lg:pb-10">
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-7 pt-5 sm:pt-7">
         {/* Top Navigation Header (mirrors reference header) */}
-        <header className="flex flex-wrap items-center justify-between gap-3 mb-6">
-          <div className="flex items-center gap-3">
+        <header className="flex flex-wrap items-center justify-between gap-4 mb-7">
+          <div className="flex items-center gap-3.5">
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
@@ -131,7 +131,7 @@ export function AppShell() {
             </button>
           </div>
 
-          <div className="flex items-center gap-2.5 flex-wrap justify-end">
+          <div className="flex items-center gap-3 sm:gap-3.5 flex-wrap justify-end">
             <button
               type="button"
               onClick={toggleTheme}
@@ -354,17 +354,17 @@ export function AppShell() {
         )}
 
         {/* Unified Airy Hero Strip */}
-        <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7">
           <div>
             <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-ink">
               Track every rupee clearly
             </h1>
-            <p className="text-xs sm:text-sm text-ink-muted">
+            <p className="text-xs sm:text-sm text-ink-muted mt-0.5">
               Incomes, expenses, Bank FDs &amp; Gold in one flow
             </p>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-3 flex-wrap">
             <div className="px-3 py-1.5 rounded-full neu-inset inline-flex items-center gap-2 text-xs text-ink-muted">
               <span className="font-bold text-ink">{dayNum}</span>
               <span>
@@ -388,10 +388,10 @@ export function AppShell() {
         </section>
 
         {/* Main Workspace: Slim Left Rail + Active View */}
-        <div className="flex gap-4 items-start">
+        <div className="flex gap-6 items-start">
           {/* Desktop Left Icon Rail (mirrors left vertical pill in reference UI) */}
-          <aside className="hidden lg:flex flex-col items-center gap-2 w-14 shrink-0 sticky top-6">
-            <div className="neu-card rounded-full p-1.5 flex flex-col items-center gap-1.5">
+          <aside className="hidden lg:flex flex-col items-center gap-4 w-14 shrink-0 sticky top-6">
+            <div className="neu-card rounded-full p-2 flex flex-col items-center gap-2.5">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const active = activeView === item.id;
