@@ -358,7 +358,7 @@ export function QuickEntryModal({
                 onClick={() => setMode(tab.id)}
                 className={`py-2 px-3 rounded-full text-xs font-medium transition ${
                   mode === tab.id
-                    ? "neu-blue"
+                    ? "neu-primary"
                     : "text-ink-muted hover:text-ink"
                 }`}
               >
@@ -378,7 +378,7 @@ export function QuickEntryModal({
                   onClick={() => setFlowType(ft)}
                   className={`py-2 rounded-full text-xs font-medium capitalize transition ${
                     flowType === ft
-                      ? "neu-blue"
+                      ? "neu-primary"
                       : "neu-pill text-ink-muted hover:text-ink"
                   }`}
                 >
@@ -531,7 +531,7 @@ export function QuickEntryModal({
                       setNewVaultLast4("");
                       setShowAddVaultInline(false);
                     }}
-                    className="rounded-full neu-blue text-xs font-semibold px-3 py-1.5"
+                    className="rounded-full neu-primary text-xs font-semibold px-3 py-1.5"
                   >
                     Save Bank
                   </button>

@@ -135,7 +135,7 @@ export function AnalyticsView({
               }}
               className={`px-2 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-medium capitalize text-center transition ${
                 timeframe === tf
-                  ? "neu-blue"
+                  ? "neu-primary"
                   : "text-ink-muted hover:text-ink"
               }`}
             >
@@ -166,7 +166,7 @@ export function AnalyticsView({
                 onClick={() => setSelectedMonthKey(`${yr}-${selectedMonthNum}`)}
                 className={`px-3 py-1 rounded-full text-xs font-semibold transition ${
                   selectedYear === yr
-                    ? "neu-blue"
+                    ? "neu-primary"
                     : "text-ink-muted hover:text-ink"
                 }`}
               >
@@ -189,7 +189,7 @@ export function AnalyticsView({
                 onClick={() => setSelectedMonthKey(key)}
                 className={`py-2 px-2 rounded-full text-xs font-medium transition flex items-center justify-center gap-1.5 ${
                   active
-                    ? "neu-blue"
+                    ? "neu-primary"
                     : "neu-pill text-ink hover:text-accent"
                 }`}
               >
@@ -268,7 +268,7 @@ export function AnalyticsView({
                       <div className="w-full h-2.5 rounded-full neu-inset overflow-hidden p-0.5">
                         <div
                           style={{ width: `${pct}%` }}
-                          className="h-full bg-gradient-to-r from-[#4285F4] to-[#1A73E8] rounded-full"
+                          className="h-full neu-bar rounded-full"
                         />
                       </div>
                     </div>
@@ -299,7 +299,7 @@ export function AnalyticsView({
                           tx.flowType === "income"
                             ? "neu-knob text-accent"
                             : tx.flowType === "saving"
-                            ? "neu-blue"
+                            ? "neu-primary"
                             : "neu-knob text-ink-muted"
                         }`}
                       >
@@ -410,7 +410,7 @@ export function AnalyticsView({
                 onClick={() => setGranularity(g.id)}
                 className={`px-3 py-1.5 rounded-full text-xs font-medium transition ${
                   granularity === g.id
-                    ? "neu-blue"
+                    ? "neu-primary"
                     : "text-ink-muted hover:text-ink"
                 }`}
               >
@@ -442,7 +442,7 @@ export function AnalyticsView({
                     {incPct > 0 && (
                       <div
                         style={{ height: `${incPct}%` }}
-                        className="w-full rounded-full bg-gradient-to-t from-[#1A73E8] to-[#5A95F5] transition-all duration-300"
+                        className="w-full rounded-full neu-bar-vert transition-all duration-300"
                       />
                     )}
                   </div>
@@ -450,7 +450,7 @@ export function AnalyticsView({
                     {expPct > 0 && (
                       <div
                         style={{ height: `${expPct}%` }}
-                        className="w-full rounded-full bg-gradient-to-t from-[#5F6368] to-[#9AA0A6] transition-all duration-300"
+                        className="w-full rounded-full neu-bar-muted-vert transition-all duration-300"
                       />
                     )}
                   </div>
@@ -578,7 +578,7 @@ export function AnalyticsView({
                     <div className="w-full h-3 rounded-full neu-inset overflow-hidden p-0.5">
                       <div
                         style={{ width: `${Math.max(6, pctOfMax)}%` }}
-                        className="h-full rounded-full bg-gradient-to-r from-[#4285F4] to-[#1A73E8] transition-all duration-300"
+                        className="h-full rounded-full neu-bar transition-all duration-300"
                       />
                     </div>
                   </div>

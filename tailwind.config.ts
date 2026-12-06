@@ -1,6 +1,7 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  darkMode: ["selector", '[data-theme="dark"]'],
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -9,20 +10,20 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "#EEF2F7",
-        surface: "#EEF2F7",
-        subtle: "#E6ECF4",
-        border: "#DFE6F0",
+        canvas: "var(--bg-canvas)",
+        surface: "var(--bg-surface)",
+        subtle: "var(--bg-subtle)",
+        border: "var(--border-hair)",
         ink: {
-          DEFAULT: "#202124",
-          muted: "#5F6368",
-          faint: "#80868B",
+          DEFAULT: "var(--ink-primary)",
+          muted: "var(--ink-muted)",
+          faint: "var(--ink-faint)",
         },
         accent: {
-          DEFAULT: "#1A73E8",
-          soft: "#4285F4",
-          tint: "#D2E3FC",
-          pale: "#E3ECFA",
+          DEFAULT: "var(--accent)",
+          soft: "var(--accent-soft)",
+          tint: "var(--accent-tint)",
+          pale: "var(--accent-pale)",
         },
       },
       borderRadius: {
@@ -30,8 +31,8 @@ const config: Config = {
         pill: "9999px",
       },
       boxShadow: {
-        card: "7px 7px 16px #CFD8E3, -7px -7px 16px #FFFFFF",
-        soft: "4px 4px 10px #CFD8E3, -4px -4px 10px #FFFFFF",
+        card: "var(--neu-shadow-card)",
+        soft: "var(--neu-shadow-pill)",
       },
       fontFamily: {
         sans: [

@@ -254,7 +254,7 @@ export function SavingsAssetsView({
             <button
               type="button"
               onClick={() => onOpenEntry("fd")}
-              className="px-3.5 py-1.5 rounded-full neu-blue text-xs font-semibold flex items-center gap-1"
+              className="px-3.5 py-1.5 rounded-full neu-primary text-xs font-semibold flex items-center gap-1"
             >
               <Plus className="w-3 h-3" />
               New FD
@@ -288,7 +288,7 @@ export function SavingsAssetsView({
             <button
               type="button"
               onClick={() => onOpenEntry("gold")}
-              className="px-3.5 py-1.5 rounded-full neu-blue text-xs font-semibold flex items-center gap-1"
+              className="px-3.5 py-1.5 rounded-full neu-primary text-xs font-semibold flex items-center gap-1"
             >
               <Plus className="w-3 h-3" />
               Buy Gold
@@ -336,7 +336,7 @@ export function SavingsAssetsView({
               type="button"
               disabled={goldFetching}
               onClick={() => refreshLiveGoldRates()}
-              className="px-3 py-1.5 rounded-full neu-blue text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
+              className="px-3 py-1.5 rounded-full neu-primary text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
             >
               <RefreshCw
                 className={`w-3 h-3 ${goldFetching ? "animate-spin" : ""}`}
@@ -401,7 +401,7 @@ export function SavingsAssetsView({
                   }
                   className={`px-2.5 py-1 rounded-full text-[10px] font-medium transition ${
                     sourceMode === "tn_market"
-                      ? "neu-blue"
+                      ? "neu-primary"
                       : "text-ink-muted hover:text-ink"
                   }`}
                 >
@@ -414,7 +414,7 @@ export function SavingsAssetsView({
                   }
                   className={`px-2.5 py-1 rounded-full text-[10px] font-medium transition ${
                     sourceMode === "spot"
-                      ? "neu-blue"
+                      ? "neu-primary"
                       : "text-ink-muted hover:text-ink"
                   }`}
                 >
@@ -425,7 +425,7 @@ export function SavingsAssetsView({
                   onClick={() => updatePreferences({ goldRateSourceMode: "custom_api" })}
                   className={`px-2.5 py-1 rounded-full text-[10px] font-medium transition ${
                     sourceMode === "custom_api"
-                      ? "neu-blue"
+                      ? "neu-primary"
                       : "text-ink-muted hover:text-ink"
                   }`}
                 >
@@ -521,7 +521,7 @@ export function SavingsAssetsView({
                 onClick={() => setUnitMode("gram")}
                 className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition ${
                   unitMode === "gram"
-                    ? "neu-blue"
+                    ? "neu-primary"
                     : "text-ink-muted hover:text-ink"
                 }`}
               >
@@ -534,7 +534,7 @@ export function SavingsAssetsView({
                 onClick={() => setUnitMode("pavan")}
                 className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition ${
                   unitMode === "pavan"
-                    ? "neu-blue"
+                    ? "neu-primary"
                     : "text-ink-muted hover:text-ink"
                 }`}
               >
@@ -726,7 +726,7 @@ export function SavingsAssetsView({
                   onClick={() => setWhatIfPct(pct)}
                   className={`py-1 rounded-full text-[10px] font-semibold tabular-nums transition ${
                     whatIfPct === pct
-                      ? "neu-blue"
+                      ? "neu-primary"
                       : "text-ink-muted hover:text-ink"
                   }`}
                 >
@@ -746,7 +746,7 @@ export function SavingsAssetsView({
                         Math.min(100, ((whatIfPct + 10) / 35) * 100)
                       )}%`,
                     }}
-                    className="h-full rounded-full bg-gradient-to-r from-[#4285F4] to-[#1A73E8] transition-all duration-150"
+                    className="h-full rounded-full neu-bar transition-all duration-150"
                   />
                 </div>
                 <div
@@ -812,7 +812,7 @@ export function SavingsAssetsView({
                     onClick={() => setSelectedPulseKarat(k)}
                     className={`px-3 py-1 rounded-full text-[11px] font-semibold transition ${
                       selectedPulseKarat === k
-                        ? "neu-blue"
+                        ? "neu-primary"
                         : "text-ink-muted hover:text-ink"
                     }`}
                   >
@@ -1049,7 +1049,7 @@ export function SavingsAssetsView({
                     <div className="w-full h-2.5 rounded-full neu-inset overflow-hidden p-0.5">
                       <div
                         style={{ width: `${val.progressPercent}%` }}
-                        className="h-full bg-gradient-to-r from-[#4285F4] to-[#1A73E8] rounded-full transition-all"
+                        className="h-full neu-bar rounded-full transition-all"
                       />
                     </div>
                   </div>

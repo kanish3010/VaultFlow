@@ -25,7 +25,7 @@ export function DarkSavingsGauge({
           cy="56"
           r={radius}
           fill="none"
-          stroke="#DCE5F1"
+          stroke="var(--border-hair)"
           strokeWidth="8"
         />
         <circle
@@ -33,7 +33,7 @@ export function DarkSavingsGauge({
           cy="56"
           r={radius}
           fill="none"
-          stroke="#1A73E8"
+          stroke="var(--glow-warm)"
           strokeWidth="8"
           strokeLinecap="round"
           strokeDasharray={circumference}
@@ -75,15 +75,20 @@ export function ConcentricWealthCircles({
 
   const sorted = [...nonZero].sort((a, b) => b.amount - a.amount).slice(0, 4);
   const diameters = [228, 176, 128, 82];
-  const fills = ["#E8F0FE", "#D2E3FC", "#8AB4F8", "#1A73E8"];
-  const textColors = ["text-ink", "text-ink", "text-ink", "text-white"];
+  const fills = [
+    "var(--chart-circle-1)",
+    "var(--chart-circle-2)",
+    "var(--chart-circle-3)",
+    "var(--chart-circle-4)",
+  ];
+  const textColors = ["text-ink", "text-ink", "text-white", "text-white"];
 
   return (
     <div className="relative flex items-center justify-center w-full py-2 min-h-[244px]">
       <div className="relative w-[228px] h-[228px] flex items-end justify-center">
         {sorted.map((item, idx) => {
           const size = diameters[idx] ?? 80;
-          const bg = fills[idx] ?? "#1A73E8";
+          const bg = fills[idx] ?? "var(--chart-circle-4)";
           const txt = textColors[idx] ?? "text-white";
           const isInnermost = idx === sorted.length - 1;
           return (
@@ -152,7 +157,7 @@ export function SparklineWave({ values }: { values: number[] }) {
       <path
         d={d}
         fill="none"
-        stroke="#1A73E8"
+        stroke="var(--glow-warm)"
         strokeWidth="2"
         strokeLinecap="round"
       />
@@ -188,10 +193,10 @@ export function ActivityBarsPulse({
                 style={{ height: `${Math.min(100, heightPct)}%` }}
                 className={`w-full rounded-full transition-all duration-300 ${
                   isNetPositive
-                    ? "bg-gradient-to-t from-[#1A73E8] to-[#5A95F5]"
+                    ? "neu-bar-vert"
                     : total > 0
-                    ? "bg-gradient-to-t from-[#5F6368] to-[#9AA0A6]"
-                    : "bg-accent-tint/60"
+                    ? "neu-bar-muted-vert"
+                    : "bg-accent-tint/50"
                 }`}
               />
             </div>
@@ -311,14 +316,14 @@ export function CostEdgeArcGauge({
         <path
           d="M 24 92 A 64 64 0 0 1 152 92"
           fill="none"
-          stroke="#E8EAED"
+          stroke="var(--border-hair)"
           strokeWidth="12"
           strokeLinecap="round"
         />
         <path
           d="M 24 92 A 64 64 0 0 1 152 92"
           fill="none"
-          stroke={hasHoldings ? "#1A73E8" : "#202124"}
+          stroke={hasHoldings ? "var(--glow-warm)" : "var(--accent)"}
           strokeWidth="12"
           strokeLinecap="round"
           strokeDasharray={arcLength}
@@ -408,8 +413,8 @@ export function GoldPulseChart({
     >
       <defs>
         <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#1A73E8" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="#1A73E8" stopOpacity="0.01" />
+          <stop offset="0%" stopColor="var(--glow-warm)" stopOpacity="0.28" />
+          <stop offset="100%" stopColor="var(--glow-warm)" stopOpacity="0.01" />
         </linearGradient>
       </defs>
 
@@ -420,7 +425,7 @@ export function GoldPulseChart({
           y1={yPos}
           x2={width - 10}
           y2={yPos}
-          stroke="#E8EAED"
+          stroke="var(--border-hair)"
           strokeWidth="1"
           strokeDasharray={idx === 2 ? undefined : "3 4"}
         />
@@ -442,7 +447,7 @@ export function GoldPulseChart({
             width={barWidth}
             height={barHeight}
             rx={Math.min(8, barWidth / 2)}
-            fill={isSelected ? "#D2E3FC" : "#E8F0FE"}
+            fill={isSelected ? "var(--accent-tint)" : "var(--accent-pale)"}
             opacity={isSelected ? 0.9 : 0.7}
             className="transition-all duration-300 cursor-pointer"
             onClick={() => onSelectDate?.(pt.date)}
@@ -454,7 +459,7 @@ export function GoldPulseChart({
       <path
         d={linePath}
         fill="none"
-        stroke="#1A73E8"
+        stroke="var(--glow-warm)"
         strokeWidth="2.5"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -481,8 +486,8 @@ export function GoldPulseChart({
               cx={pt.x}
               cy={pt.y}
               r={isSelected ? 5.5 : 4}
-              fill={isSelected ? "#202124" : "#1A73E8"}
-              stroke="#FFFFFF"
+              fill={isSelected ? "var(--ink-primary)" : "var(--glow-warm)"}
+              stroke="var(--bg-surface)"
               strokeWidth="2.2"
             />
             {showLabel && (
@@ -492,7 +497,7 @@ export function GoldPulseChart({
                 textAnchor="middle"
                 fontSize="10"
                 fontWeight={isSelected ? "600" : "500"}
-                fill={isSelected ? "#202124" : "#5F6368"}
+                fill={isSelected ? "var(--ink-primary)" : "var(--ink-muted)"}
               >
                 {formatShortChartDate(pt.date)}
               </text>

@@ -24,18 +24,32 @@ export const metadata: Metadata = {
     title: "VaultFlow",
   },
   icons: {
-    icon: `${basePath}/icon.svg?v=4`,
-    apple: `${basePath}/icon.svg?v=4`,
+    icon: `${basePath}/icon.svg?v=5`,
+    apple: `${basePath}/icon.svg?v=5`,
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#EEF2F7",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#E3E3E0" },
+    { media: "(prefers-color-scheme: dark)", color: "#1B1C1A" },
+  ],
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
   viewportFit: "cover",
 };
+
+const themeInitScript = `
+  (function() {
+    try {
+      var saved = localStorage.getItem('vaultflow_theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+`;
 
 export default function RootLayout({
   children,
@@ -43,8 +57,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={plusJakarta.variable}>
+    <html lang="en" className={plusJakarta.variable} suppressHydrationWarning>
       <body className="font-sans bg-canvas text-ink min-h-screen selection:bg-accent-pale selection:text-ink">
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <FinanceProvider>
           <PwaRegistrar />
           {children}

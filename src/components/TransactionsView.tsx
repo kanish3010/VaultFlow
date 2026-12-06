@@ -87,7 +87,7 @@ function TransactionRow({
             tx.flowType === "income"
               ? "neu-knob text-accent"
               : tx.flowType === "saving"
-              ? "neu-blue"
+              ? "neu-primary"
               : "neu-knob text-ink-muted"
           }`}
         >
@@ -334,7 +334,7 @@ export function TransactionsView({
             <button
               type="button"
               onClick={() => onOpenEntry("transaction", "expense")}
-              className="px-4 py-2 rounded-full neu-blue text-xs font-semibold inline-flex items-center gap-1.5 hover:opacity-95 transition"
+              className="px-4 py-2 rounded-full neu-primary text-xs font-semibold inline-flex items-center gap-1.5 hover:opacity-95 transition"
             >
               <Plus className="w-3.5 h-3.5" />
               Expense
@@ -344,7 +344,7 @@ export function TransactionsView({
               onClick={() => setShowCategories((v) => !v)}
               className={`px-3.5 py-2 rounded-full text-xs font-medium inline-flex items-center gap-1.5 transition ${
                 showCategories
-                  ? "neu-blue"
+                  ? "neu-primary"
                   : "neu-pill text-ink hover:text-accent"
               }`}
             >
@@ -441,7 +441,7 @@ export function TransactionsView({
               </select>
               <button
                 type="submit"
-                className="px-4 py-1.5 rounded-full neu-blue text-xs font-medium"
+                className="px-4 py-1.5 rounded-full neu-primary text-xs font-medium"
               >
                 Add Category
               </button>
@@ -470,7 +470,7 @@ export function TransactionsView({
                             cat.flowType === "income"
                               ? "bg-accent-pale text-accent"
                               : cat.flowType === "saving"
-                              ? "neu-blue"
+                              ? "neu-primary"
                               : "neu-inset text-ink-muted"
                           }`}
                         >
@@ -495,7 +495,7 @@ export function TransactionsView({
                         }
                         className={`px-2.5 py-1 rounded-full text-[10px] font-medium transition ${
                           isExpanded
-                            ? "neu-blue"
+                            ? "neu-primary"
                             : "neu-knob text-ink hover:text-accent"
                         }`}
                       >
@@ -607,7 +607,7 @@ export function TransactionsView({
                 onClick={() => setFlowFilter(f)}
                 className={`px-3 py-1 rounded-full text-xs font-medium capitalize transition ${
                   flowFilter === f
-                    ? "neu-blue"
+                    ? "neu-primary"
                     : "text-ink-muted hover:text-ink"
                 }`}
               >
@@ -714,7 +714,7 @@ export function TransactionsView({
             <button
               type="button"
               onClick={() => onOpenEntry("transaction", "expense")}
-              className="px-4 py-2 rounded-full neu-blue text-xs font-semibold inline-flex items-center gap-1.5"
+              className="px-4 py-2 rounded-full neu-primary text-xs font-semibold inline-flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" />
               Add Expense

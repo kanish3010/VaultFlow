@@ -149,7 +149,7 @@ export function CloudSyncView() {
             type="button"
             disabled={busy}
             onClick={handleGoogleSignIn}
-            className="px-4 py-2 rounded-full neu-blue text-xs font-semibold inline-flex items-center gap-2 hover:opacity-95 transition disabled:opacity-50"
+            className="px-4 py-2 rounded-full neu-primary text-xs font-semibold inline-flex items-center gap-2 hover:opacity-95 transition disabled:opacity-50"
           >
             <span className="w-4 h-4 rounded-full bg-white text-accent text-[10px] font-bold flex items-center justify-center">
               G
@@ -202,7 +202,7 @@ export function CloudSyncView() {
 
                 <div className="flex items-center gap-1 shrink-0">
                   {isActive ? (
-                    <span className="px-2.5 py-1 rounded-full neu-blue text-[10px] font-semibold">
+                    <span className="px-2.5 py-1 rounded-full neu-primary text-[10px] font-semibold">
                       Active
                     </span>
                   ) : (
@@ -252,7 +252,7 @@ export function CloudSyncView() {
           />
           <button
             type="submit"
-            className="rounded-full neu-blue text-xs font-semibold px-4 py-2 inline-flex items-center justify-center gap-1.5"
+            className="rounded-full neu-primary text-xs font-semibold px-4 py-2 inline-flex items-center justify-center gap-1.5"
           >
             <UserPlus className="w-3.5 h-3.5" />
             Add User Account
@@ -317,7 +317,7 @@ export function CloudSyncView() {
               />
               <button
                 type="submit"
-                className="px-5 py-2.5 rounded-full neu-blue text-xs font-semibold"
+                className="px-5 py-2.5 rounded-full neu-primary text-xs font-semibold"
               >
                 Connect Supabase Project
               </button>
@@ -349,7 +349,7 @@ export function CloudSyncView() {
                   type="button"
                   disabled={busy}
                   onClick={() => handleAuth("signin")}
-                  className="px-5 py-2.5 rounded-full neu-blue text-xs font-semibold disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-full neu-primary text-xs font-semibold disabled:opacity-50"
                 >
                   Sign In &amp; Sync
                 </button>
@@ -396,7 +396,7 @@ export function CloudSyncView() {
                 <button
                   type="button"
                   onClick={() => syncNow("push")}
-                  className="px-4 py-2 rounded-full neu-blue text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-full neu-primary text-xs font-semibold inline-flex items-center gap-1.5"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   Push Local → Cloud
@@ -548,7 +548,7 @@ export function CloudSyncView() {
           />
           <button
             type="submit"
-            className="rounded-full neu-blue text-xs font-semibold px-4 py-2 hover:opacity-95 transition"
+            className="rounded-full neu-primary text-xs font-semibold px-4 py-2 hover:opacity-95 transition"
           >
             Add Account
           </button>
@@ -639,7 +639,7 @@ export function CloudSyncView() {
       {/* Mobile App (PWA & Capacitor) Readiness Card */}
       <div className="neu-card rounded-bento p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-full neu-blue flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-full neu-primary flex items-center justify-center shrink-0">
             <Smartphone className="w-5 h-5" />
           </div>
           <div>

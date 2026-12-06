@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeftRight,
   BarChart3,
@@ -9,8 +9,10 @@ import {
   Landmark,
   LayoutGrid,
   Menu,
+  Moon,
   Plus,
   Search,
+  Sun,
   TrendingUp,
   User,
   UserPlus,
@@ -62,6 +64,28 @@ export function AppShell() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const current = document.documentElement.getAttribute("data-theme");
+    if (current === "dark" || current === "light") {
+      setTheme(current);
+    }
+  }, []);
+
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    if (typeof document !== "undefined") {
+      document.documentElement.setAttribute("data-theme", next);
+      try {
+        localStorage.setItem("vaultflow_theme", next);
+      } catch {
+        // Ignore storage quota issues
+      }
+    }
+  };
 
   const openEntry = (mode: EntryMode = "transaction", flow: FlowType = "expense") => {
     setEditTarget(null);
@@ -103,7 +127,7 @@ export function AppShell() {
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="w-10 h-10 rounded-full bg-surface border border-border shadow-card flex items-center justify-center text-ink hover:border-accent transition"
+              className="w-10 h-10 rounded-full neu-knob flex items-center justify-center text-ink hover:text-accent transition"
               aria-label="Toggle navigation menu"
             >
               <Menu className="w-4 h-4" />
@@ -129,8 +153,22 @@ export function AppShell() {
           <div className="flex items-center gap-2.5 flex-wrap justify-end">
             <button
               type="button"
+              onClick={toggleTheme}
+              className="w-10 h-10 rounded-full neu-knob flex items-center justify-center text-ink hover:text-accent transition"
+              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+              title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+            >
+              {theme === "dark" ? (
+                <Sun className="w-4 h-4 text-accent" />
+              ) : (
+                <Moon className="w-4 h-4" />
+              )}
+            </button>
+
+            <button
+              type="button"
               onClick={() => openEntry("transaction", "expense")}
-              className="w-10 h-10 rounded-full bg-surface border border-border shadow-card flex items-center justify-center text-ink hover:border-accent hover:text-accent transition"
+              className="w-10 h-10 rounded-full neu-knob flex items-center justify-center text-ink hover:text-accent transition"
               aria-label="Quick add transaction"
               title="Quick add"
             >
@@ -141,7 +179,7 @@ export function AppShell() {
               <button
                 type="button"
                 onClick={() => setAccountMenuOpen((v) => !v)}
-                className="flex items-center gap-2.5 bg-surface rounded-full border border-border shadow-card p-1.5 sm:pl-1.5 sm:pr-4 sm:py-1.5 hover:border-accent transition"
+                className="flex items-center gap-2.5 neu-pill rounded-full p-1.5 sm:pl-1.5 sm:pr-4 sm:py-1.5 hover:ring-1 hover:ring-accent/35 transition"
                 aria-label="Switch or add user account"
               >
                 {activeProfile.avatarUrl ? (
@@ -245,7 +283,7 @@ export function AppShell() {
                           setActiveView("cloud");
                         }
                       }}
-                      className="w-full py-2 px-3 rounded-full neu-blue text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:opacity-95 transition"
+                      className="w-full py-2 px-3 rounded-full neu-primary text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:opacity-95 transition"
                     >
                       <span className="w-4 h-4 rounded-full bg-white text-accent text-[10px] font-bold flex items-center justify-center">
                         G
@@ -322,7 +360,7 @@ export function AppShell() {
                   }}
                   className={`px-4 py-2 rounded-full text-xs font-medium inline-flex items-center gap-2 transition ${
                     active
-                      ? "neu-blue"
+                      ? "neu-primary"
                       : "neu-pill text-ink-muted hover:text-ink"
                   }`}
                 >
@@ -338,7 +376,7 @@ export function AppShell() {
         <section className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
           <div className="flex items-center gap-2.5 flex-wrap">
             <div className="flex items-center gap-3 pr-1">
-              <div className="w-14 h-14 rounded-full bg-surface border border-border shadow-card flex items-center justify-center text-lg font-bold text-ink">
+              <div className="w-14 h-14 rounded-full neu-knob flex items-center justify-center text-lg font-bold text-ink">
                 {dayNum}
               </div>
               <div>
@@ -351,7 +389,7 @@ export function AppShell() {
             <button
               type="button"
               onClick={() => setActiveView("analytics")}
-              className="px-3.5 py-2.5 rounded-full bg-surface border border-border shadow-card hover:border-accent transition inline-flex items-center gap-2 text-xs tabular-nums"
+              className="px-3.5 py-2.5 rounded-full neu-pill hover:text-accent transition inline-flex items-center gap-2 text-xs tabular-nums"
               title="Open Monthly Monitor & Analytics"
             >
               <span className="text-ink-muted">{monthName.slice(0, 3)} spent</span>
@@ -360,7 +398,7 @@ export function AppShell() {
                   compact: true,
                 })}
               </span>
-              <span className="px-1.5 py-0.5 rounded-full bg-subtle border border-border text-[10px] font-medium text-ink-muted">
+              <span className="px-2 py-0.5 rounded-full neu-inset text-[10px] font-medium text-ink-muted">
                 {monthSummary.count} tx
               </span>
             </button>
@@ -369,7 +407,7 @@ export function AppShell() {
             <button
               type="button"
               onClick={() => setActiveView("savings")}
-              className="px-3.5 py-2.5 rounded-full bg-surface border border-border shadow-card hover:border-accent transition inline-flex items-center gap-2 text-xs tabular-nums"
+              className="px-3.5 py-2.5 rounded-full neu-pill hover:text-accent transition inline-flex items-center gap-2 text-xs tabular-nums"
               title="Open FD & Gold Market Terminal"
             >
               <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
@@ -411,7 +449,7 @@ export function AppShell() {
                     aria-label={item.label}
                     className={`w-10 h-10 rounded-full flex items-center justify-center transition ${
                       active
-                        ? "neu-blue"
+                        ? "neu-primary"
                         : "text-ink-muted hover:neu-knob hover:text-ink"
                     }`}
                   >
@@ -426,7 +464,7 @@ export function AppShell() {
               onClick={() => openEntry("transaction", "income")}
               title="Quick Add"
               aria-label="Quick Add"
-              className="w-11 h-11 rounded-full bg-surface border border-border shadow-card flex items-center justify-center text-ink hover:border-accent hover:text-accent transition"
+              className="w-11 h-11 rounded-full neu-knob flex items-center justify-center text-ink hover:text-accent transition"
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -476,7 +514,7 @@ export function AppShell() {
               type="button"
               onClick={() => setActiveView(item.id)}
               className={`flex flex-col items-center justify-center px-3 py-1.5 rounded-full text-[10px] font-medium transition ${
-                active ? "neu-blue" : "text-ink-muted hover:text-ink"
+                active ? "neu-primary" : "text-ink-muted hover:text-ink"
               }`}
             >
               <Icon className="w-4 h-4 mb-0.5" />
