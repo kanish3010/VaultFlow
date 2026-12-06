@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import {
   ArrowLeftRight,
   BarChart3,
-  Calendar,
   Check,
   Cloud,
   Landmark,
@@ -314,38 +313,16 @@ export function AppShell() {
           </div>
         )}
 
-        {/* Date & Hero Prompt Strip (mirrors reference "19 Tue, December | Show my Tasks | Hey, Need help?") */}
+        {/* Date & Hero Prompt Strip */}
         <section className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
-          <div className="flex items-center gap-3 flex-wrap">
-            <div className="flex items-center gap-3">
-              <div className="w-14 h-14 rounded-full bg-surface border border-border shadow-card flex items-center justify-center text-lg font-bold text-ink">
-                {dayNum}
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-ink">{weekday},</p>
-                <p className="text-xs text-ink-muted">{monthName}</p>
-              </div>
+          <div className="flex items-center gap-3">
+            <div className="w-14 h-14 rounded-full bg-surface border border-border shadow-card flex items-center justify-center text-lg font-bold text-ink">
+              {dayNum}
             </div>
-
-            <button
-              type="button"
-              onClick={() => openEntry("transaction", "expense")}
-              className="px-5 py-3 rounded-full bg-accent text-white text-xs font-semibold shadow-soft hover:opacity-95 transition inline-flex items-center gap-2"
-            >
-              Log Money Flow
-              <span>→</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveView("savings")}
-              className="w-11 h-11 rounded-full bg-surface border border-border shadow-card flex items-center justify-center text-ink relative hover:border-accent transition"
-              title="Bank FDs & Gold Vault"
-              aria-label="Open FD and Gold Vault"
-            >
-              <Calendar className="w-4 h-4" />
-              <span className="w-2 h-2 rounded-full bg-accent absolute top-2 right-2.5" />
-            </button>
+            <div>
+              <p className="text-xs font-semibold text-ink">{weekday},</p>
+              <p className="text-xs text-ink-muted">{monthName}</p>
+            </div>
           </div>
 
           <div className="lg:text-right">
