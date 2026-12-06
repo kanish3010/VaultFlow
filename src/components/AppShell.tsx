@@ -277,7 +277,7 @@ export function AppShell() {
               >
                 <Search className="w-4 h-4" />
               </button>
-              <div className="hidden sm:flex items-center bg-surface rounded-full border border-border shadow-card pl-3.5 pr-4 py-2 w-56 lg:w-64">
+              <div className="hidden sm:flex items-center neu-inset rounded-full pl-3.5 pr-4 py-2 w-56 lg:w-64">
                 <Search className="w-3.5 h-3.5 text-ink-muted mr-2 shrink-0" />
                 <input
                   type="text"
@@ -293,7 +293,7 @@ export function AppShell() {
 
         {/* Expandable mobile search bar */}
         {mobileSearchOpen && (
-          <div className="sm:hidden mb-4 flex items-center bg-surface rounded-full border border-border shadow-card px-4 py-2.5">
+          <div className="sm:hidden mb-4 flex items-center neu-inset rounded-full px-4 py-2.5">
             <Search className="w-4 h-4 text-ink-muted mr-2.5 shrink-0" />
             <input
               type="text"
@@ -322,8 +322,8 @@ export function AppShell() {
                   }}
                   className={`px-4 py-2 rounded-full text-xs font-medium inline-flex items-center gap-2 transition ${
                     active
-                      ? "bg-ink text-white"
-                      : "bg-subtle text-ink-muted hover:text-ink"
+                      ? "neu-blue"
+                      : "neu-pill text-ink-muted hover:text-ink"
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -398,7 +398,7 @@ export function AppShell() {
         <div className="flex gap-4 items-start">
           {/* Desktop Left Icon Rail (mirrors left vertical pill in reference UI) */}
           <aside className="hidden lg:flex flex-col items-center gap-2 w-14 shrink-0 sticky top-6">
-            <div className="bg-surface rounded-full border border-border shadow-card p-1.5 flex flex-col items-center gap-1.5">
+            <div className="neu-card rounded-full p-1.5 flex flex-col items-center gap-1.5">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const active = activeView === item.id;
@@ -411,8 +411,8 @@ export function AppShell() {
                     aria-label={item.label}
                     className={`w-10 h-10 rounded-full flex items-center justify-center transition ${
                       active
-                        ? "bg-ink text-white shadow-soft"
-                        : "text-ink-muted hover:bg-subtle hover:text-ink"
+                        ? "neu-blue"
+                        : "text-ink-muted hover:neu-knob hover:text-ink"
                     }`}
                   >
                     <Icon className="w-4 h-4" />
@@ -465,7 +465,7 @@ export function AppShell() {
       {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Mobile navigation"
-        className="lg:hidden fixed bottom-3 left-3 right-3 z-40 bg-surface/95 backdrop-blur border border-border rounded-full shadow-soft px-2 py-1.5 flex items-center justify-around"
+        className="lg:hidden fixed bottom-3 left-3 right-3 z-40 neu-card rounded-full px-2 py-1.5 flex items-center justify-around"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -476,7 +476,7 @@ export function AppShell() {
               type="button"
               onClick={() => setActiveView(item.id)}
               className={`flex flex-col items-center justify-center px-3 py-1.5 rounded-full text-[10px] font-medium transition ${
-                active ? "bg-ink text-white" : "text-ink-muted hover:text-ink"
+                active ? "neu-blue" : "text-ink-muted hover:text-ink"
               }`}
             >
               <Icon className="w-4 h-4 mb-0.5" />

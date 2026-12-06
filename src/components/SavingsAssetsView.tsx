@@ -715,7 +715,7 @@ export function SavingsAssetsView({
 
             {/* Scenario Preset Pills */}
             <div
-              className="grid grid-cols-6 gap-1 bg-surface p-1 rounded-full border border-border"
+              className="grid grid-cols-6 gap-1 neu-inset p-1 rounded-full"
               role="group"
               aria-label="Spot change presets"
             >
@@ -726,7 +726,7 @@ export function SavingsAssetsView({
                   onClick={() => setWhatIfPct(pct)}
                   className={`py-1 rounded-full text-[10px] font-semibold tabular-nums transition ${
                     whatIfPct === pct
-                      ? "bg-ink text-white shadow-sm"
+                      ? "neu-blue"
                       : "text-ink-muted hover:text-ink"
                   }`}
                 >
@@ -735,10 +735,10 @@ export function SavingsAssetsView({
               ))}
             </div>
 
-            {/* Custom Precision Range Track */}
+            {/* Custom Neumorphic Range Track & Knob */}
             <div className="space-y-1.5 pt-0.5">
-              <div className="relative h-5 flex items-center">
-                <div className="w-full h-1.5 rounded-full bg-border overflow-hidden">
+              <div className="relative h-6 flex items-center">
+                <div className="w-full h-2.5 rounded-full neu-inset overflow-hidden p-0.5">
                   <div
                     style={{
                       width: `${Math.max(
@@ -746,7 +746,7 @@ export function SavingsAssetsView({
                         Math.min(100, ((whatIfPct + 10) / 35) * 100)
                       )}%`,
                     }}
-                    className="h-full rounded-full bg-accent transition-all duration-150"
+                    className="h-full rounded-full bg-gradient-to-r from-[#4285F4] to-[#1A73E8] transition-all duration-150"
                   />
                 </div>
                 <div
@@ -754,10 +754,12 @@ export function SavingsAssetsView({
                     left: `calc(${Math.max(
                       0,
                       Math.min(100, ((whatIfPct + 10) / 35) * 100)
-                    )}% - 9px)`,
+                    )}% - 10px)`,
                   }}
-                  className="pointer-events-none absolute w-[18px] h-[18px] rounded-full bg-surface border-2 border-accent shadow-soft transition-all duration-150"
-                />
+                  className="pointer-events-none absolute w-5 h-5 rounded-full neu-knob flex items-center justify-center transition-all duration-150"
+                >
+                  <span className="w-2 h-2 rounded-full bg-accent" />
+                </div>
                 <input
                   type="range"
                   min={-10}

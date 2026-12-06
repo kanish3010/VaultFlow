@@ -3,10 +3,10 @@
 @tailwind utilities;
 
 :root {
-  --bg-canvas: #f8f9fa;
-  --bg-surface: #ffffff;
-  --bg-subtle: #f1f3f4;
-  --border-hair: #e8eaed;
+  --bg-canvas: #eef2f7;
+  --bg-surface: #eef2f7;
+  --bg-subtle: #e6ecf4;
+  --border-hair: #dfe6f0;
   --ink-primary: #202124;
   --ink-muted: #5f6368;
   --accent-primary: #1a73e8;
@@ -25,6 +25,40 @@ body {
   overflow-x: hidden;
 }
 
+@layer utilities {
+  .neu-card {
+    background-color: #eef2f7;
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    box-shadow: 7px 7px 16px #cfd8e3, -7px -7px 16px #ffffff;
+  }
+
+  .neu-pill {
+    background-color: #eef2f7;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 5px 5px 12px #cfd8e3, -5px -5px 12px #ffffff;
+  }
+
+  .neu-inset {
+    background-color: #e8eef6;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow: inset 4px 4px 8px #cfd8e3, inset -4px -4px 8px #ffffff;
+  }
+
+  .neu-knob {
+    background-color: #eef2f7;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 3px 3px 7px #c9d3e0, -3px -3px 7px #ffffff;
+  }
+
+  .neu-blue {
+    background: linear-gradient(145deg, #5a95f5, #1a73e8);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 4px 4px 12px rgba(26, 115, 232, 0.28),
+      -3px -3px 8px rgba(255, 255, 255, 0.85);
+  }
+}
+
 select.appearance-none {
   -webkit-appearance: none;
   -moz-appearance: none;
@@ -32,7 +66,7 @@ select.appearance-none {
   background-image: none;
 }
 
-/* Custom sleek scrollbar in strictly neutral tones */
+/* Custom sleek scrollbar in soft cool neutral tones */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -43,10 +77,10 @@ select.appearance-none {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #dadce0;
+  background: #c9d3e0;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #bdc1c6;
+  background: #adb9c9;
 }

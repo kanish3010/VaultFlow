@@ -9,10 +9,10 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "#F8F9FA",
-        surface: "#FFFFFF",
-        subtle: "#F1F3F4",
-        border: "#E8EAED",
+        canvas: "#EEF2F7",
+        surface: "#EEF2F7",
+        subtle: "#E6ECF4",
+        border: "#DFE6F0",
         ink: {
           DEFAULT: "#202124",
           muted: "#5F6368",
@@ -22,16 +22,16 @@ const config: Config = {
           DEFAULT: "#1A73E8",
           soft: "#4285F4",
           tint: "#D2E3FC",
-          pale: "#E8F0FE",
+          pale: "#E3ECFA",
         },
       },
       borderRadius: {
-        bento: "24px",
+        bento: "26px",
         pill: "9999px",
       },
       boxShadow: {
-        card: "0 1px 2px rgba(60, 64, 67, 0.06), 0 4px 16px rgba(60, 64, 67, 0.04)",
-        soft: "0 2px 10px rgba(60, 64, 67, 0.08)",
+        card: "7px 7px 16px #CFD8E3, -7px -7px 16px #FFFFFF",
+        soft: "4px 4px 10px #CFD8E3, -4px -4px 10px #FFFFFF",
       },
       fontFamily: {
         sans: [

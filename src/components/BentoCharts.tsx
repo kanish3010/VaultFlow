@@ -4,7 +4,7 @@ import React, { useId } from "react";
 import type { CurrencyCode } from "@/types/finance";
 import { formatMoney } from "@/lib/finance-math";
 
-/** Dark circular ring gauge matching the reference "36% Growth rate" widget. */
+/** Neumorphic circular ring gauge with soft bevels & Google Blue progress arc. */
 export function DarkSavingsGauge({
   percentage,
   label = "Savings rate",
@@ -18,14 +18,14 @@ export function DarkSavingsGauge({
   const strokeDashoffset = circumference - (clamped / 100) * circumference;
 
   return (
-    <div className="bg-ink text-white rounded-full w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center relative shrink-0 shadow-soft">
+    <div className="neu-card rounded-full w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center relative shrink-0">
       <svg className="w-full h-full -rotate-90" viewBox="0 0 112 112" aria-hidden="true">
         <circle
           cx="56"
           cy="56"
           r={radius}
           fill="none"
-          stroke="#3C4043"
+          stroke="#DCE5F1"
           strokeWidth="8"
         />
         <circle
@@ -33,7 +33,7 @@ export function DarkSavingsGauge({
           cy="56"
           r={radius}
           fill="none"
-          stroke="#4285F4"
+          stroke="#1A73E8"
           strokeWidth="8"
           strokeLinecap="round"
           strokeDasharray={circumference}
@@ -42,10 +42,10 @@ export function DarkSavingsGauge({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-3">
-        <span className="text-xl sm:text-2xl font-semibold tracking-tight leading-none">
+        <span className="text-xl sm:text-2xl font-bold tracking-tight text-ink leading-none tabular-nums">
           {clamped}%
         </span>
-        <span className="text-[11px] text-ink-faint mt-1 leading-tight">{label}</span>
+        <span className="text-[11px] text-ink-muted mt-1 leading-tight">{label}</span>
       </div>
     </div>
   );
@@ -160,7 +160,7 @@ export function SparklineWave({ values }: { values: number[] }) {
   );
 }
 
-/** Vertical alternating coral & neutral bars matching the Activity Manager pulse card. */
+/** Vertical neumorphic capsule bar meters inside recessed soft tracks. */
 export function ActivityBarsPulse({
   bars,
 }: {
@@ -172,27 +172,29 @@ export function ActivityBarsPulse({
   );
 
   return (
-    <div className="flex items-end justify-between gap-1.5 h-20 pt-2">
+    <div className="flex items-end justify-between gap-2 h-24 pt-2">
       {bars.map((b) => {
         const total = b.inflow + b.outflow;
-        const heightPct = total === 0 ? 18 : Math.max(20, Math.round((total / (maxVal * 1.4)) * 100));
+        const heightPct = total === 0 ? 16 : Math.max(22, Math.round((total / (maxVal * 1.35)) * 100));
         const isNetPositive = b.inflow >= b.outflow && b.inflow > 0;
         return (
           <div
             key={b.date}
-            className="flex-1 flex flex-col items-center justify-end h-full group"
+            className="flex-1 h-full flex items-end justify-center group"
             title={`${b.date}: In ${Math.round(b.inflow)} / Out ${Math.round(b.outflow)}`}
           >
-            <div
-              style={{ height: `${Math.min(100, heightPct)}%` }}
-              className={`w-1.5 rounded-full transition-all duration-300 ${
-                isNetPositive
-                  ? "bg-accent"
-                  : total > 0
-                  ? "bg-ink"
-                  : "bg-border"
-              }`}
-            />
+            <div className="w-2.5 sm:w-3 h-full rounded-full neu-inset p-0.5 flex items-end overflow-hidden">
+              <div
+                style={{ height: `${Math.min(100, heightPct)}%` }}
+                className={`w-full rounded-full transition-all duration-300 ${
+                  isNetPositive
+                    ? "bg-gradient-to-t from-[#1A73E8] to-[#5A95F5]"
+                    : total > 0
+                    ? "bg-gradient-to-t from-[#5F6368] to-[#9AA0A6]"
+                    : "bg-accent-tint/60"
+                }`}
+              />
+            </div>
           </div>
         );
       })}
