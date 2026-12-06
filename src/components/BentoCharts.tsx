@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useId } from "react";
 import type { CurrencyCode } from "@/types/finance";
 import { formatMoney } from "@/lib/finance-math";
 
@@ -264,5 +264,146 @@ export function YearlyComparisonCard({
         </span>
       </div>
     </div>
+  );
+}
+
+export interface GoldPulsePoint {
+  date: string;
+  value: number;
+}
+
+/** Interactive area spline chart for gold rate snapshots with selectable nodes. */
+export function GoldPulseChart({
+  points,
+  activeDate,
+  onSelectDate,
+}: {
+  points: GoldPulsePoint[];
+  activeDate?: string | null;
+  onSelectDate?: (date: string) => void;
+}) {
+  const gradId = useId();
+  const safePts =
+    points.length >= 2
+      ? points
+      : points.length === 1
+      ? [
+          { date: `${points[0].date}-prev`, value: points[0].value },
+          points[0],
+        ]
+      : [
+          { date: "baseline-1", value: 1 },
+          { date: "baseline-2", value: 1 },
+        ];
+
+  const values = safePts.map((p) => p.value);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min;
+  const width = 360;
+  const height = 112;
+  const padX = 12;
+  const padY = 16;
+
+  const coords = safePts.map((pt, idx) => {
+    const x =
+      padX + (idx / Math.max(1, safePts.length - 1)) * (width - padX * 2);
+    const ratio = span === 0 ? 0.5 : (pt.value - min) / span;
+    const y = height - padY - ratio * (height - padY * 2);
+    return { ...pt, x, y, isSynthetic: pt.date.endsWith("-prev") || pt.date.startsWith("baseline-") };
+  });
+
+  const linePath = coords
+    .map((pt, i) => {
+      if (i === 0) return `M ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
+      const prev = coords[i - 1];
+      const cx = ((prev.x + pt.x) / 2).toFixed(1);
+      return `C ${cx} ${prev.y.toFixed(1)}, ${cx} ${pt.y.toFixed(1)}, ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
+    })
+    .join(" ");
+
+  const first = coords[0];
+  const last = coords[coords.length - 1];
+  const areaPath = `${linePath} L ${last.x.toFixed(1)} ${height - 4} L ${first.x.toFixed(1)} ${height - 4} Z`;
+
+  return (
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      className="w-full h-28 overflow-visible select-none"
+      role="img"
+      aria-label="Gold market rate history chart"
+    >
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#DD5B3E" stopOpacity="0.24" />
+          <stop offset="100%" stopColor="#DD5B3E" stopOpacity="0.01" />
+        </linearGradient>
+      </defs>
+
+      {[padY, height / 2, height - padY].map((yPos, idx) => (
+        <line
+          key={idx}
+          x1={padX}
+          y1={yPos}
+          x2={width - padX}
+          y2={yPos}
+          stroke="#EAEAE7"
+          strokeWidth="1"
+          strokeDasharray="3 4"
+        />
+      ))}
+
+      <path d={areaPath} fill={`url(#${gradId})`} />
+      <path
+        d={linePath}
+        fill="none"
+        stroke="#DD5B3E"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      {coords
+        .filter((pt) => !pt.isSynthetic)
+        .map((pt, idx, arr) => {
+          const isSelected = activeDate
+            ? pt.date === activeDate
+            : idx === arr.length - 1;
+          return (
+            <g
+              key={pt.date}
+              className="cursor-pointer"
+              onClick={() => onSelectDate?.(pt.date)}
+              onMouseEnter={() => onSelectDate?.(pt.date)}
+            >
+              {isSelected && (
+                <line
+                  x1={pt.x}
+                  y1={padY - 4}
+                  x2={pt.x}
+                  y2={height - 6}
+                  stroke="#F4BFB2"
+                  strokeWidth="1.5"
+                  strokeDasharray="2 3"
+                />
+              )}
+              <circle
+                cx={pt.x}
+                cy={pt.y}
+                r={isSelected ? 10 : 7}
+                fill="transparent"
+              />
+              <circle
+                cx={pt.x}
+                cy={pt.y}
+                r={isSelected ? 5 : 3.5}
+                fill={isSelected ? "#141414" : "#DD5B3E"}
+                stroke="#FFFFFF"
+                strokeWidth="2"
+              />
+            </g>
+          );
+        })}
+    </svg>
   );
 }
