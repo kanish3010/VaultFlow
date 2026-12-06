@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
+  ArrowDownLeft,
   ArrowLeftRight,
+  ArrowUpRight,
   BarChart3,
   Check,
   Cloud,
@@ -11,10 +13,16 @@ import {
   Menu,
   Plus,
   Search,
+  TrendingUp,
   User,
   UserPlus,
 } from "lucide-react";
 import { useFinance } from "@/context/FinanceContext";
+import {
+  computeAllPeriodSummaries,
+  formatMoney,
+  getLocalDateIso,
+} from "@/lib/finance-math";
 import type { AppView, FlowType } from "@/types/finance";
 import { DashboardView } from "@/components/DashboardView";
 import { TransactionsView } from "@/components/TransactionsView";
@@ -72,6 +80,20 @@ export function AppShell() {
   const dayNum = today.getDate();
   const weekday = today.toLocaleDateString("en-US", { weekday: "short" });
   const monthName = today.toLocaleDateString("en-US", { month: "long" });
+  const todayIso = getLocalDateIso(today);
+
+  const monthSummary = useMemo(() => {
+    const periods = computeAllPeriodSummaries(state, "all", todayIso);
+    return (
+      periods.find((p) => p.period === "monthly") ?? {
+        income: 0,
+        expense: 0,
+        saving: 0,
+        net: 0,
+        count: 0,
+      }
+    );
+  }, [state, todayIso]);
 
   return (
     <div className="min-h-screen bg-canvas text-ink pb-24 lg:pb-8">
@@ -313,16 +335,71 @@ export function AppShell() {
           </div>
         )}
 
-        {/* Date & Hero Prompt Strip */}
+        {/* Date & Quick Context Pills Strip */}
         <section className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
-          <div className="flex items-center gap-3">
-            <div className="w-14 h-14 rounded-full bg-surface border border-border shadow-card flex items-center justify-center text-lg font-bold text-ink">
-              {dayNum}
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <div className="flex items-center gap-3 pr-1">
+              <div className="w-14 h-14 rounded-full bg-surface border border-border shadow-card flex items-center justify-center text-lg font-bold text-ink">
+                {dayNum}
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-ink">{weekday},</p>
+                <p className="text-xs text-ink-muted">{monthName}</p>
+              </div>
             </div>
-            <div>
-              <p className="text-xs font-semibold text-ink">{weekday},</p>
-              <p className="text-xs text-ink-muted">{monthName}</p>
+
+            {/* Split Quick-Log Pill (+ Income / - Expense) */}
+            <div className="bg-surface rounded-full border border-border shadow-card p-1 inline-flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => openEntry("transaction", "income")}
+                className="px-3.5 py-2 rounded-full bg-accent-pale text-accent text-xs font-semibold hover:bg-accent hover:text-white transition inline-flex items-center gap-1.5"
+              >
+                <ArrowDownLeft className="w-3.5 h-3.5" />
+                Income
+              </button>
+              <button
+                type="button"
+                onClick={() => openEntry("transaction", "expense")}
+                className="px-3.5 py-2 rounded-full bg-ink text-white text-xs font-semibold hover:opacity-90 transition inline-flex items-center gap-1.5"
+              >
+                <ArrowUpRight className="w-3.5 h-3.5" />
+                Expense
+              </button>
             </div>
+
+            {/* Monthly Outflow & Activity Pill */}
+            <button
+              type="button"
+              onClick={() => setActiveView("analytics")}
+              className="px-3.5 py-2.5 rounded-full bg-surface border border-border shadow-card hover:border-accent transition inline-flex items-center gap-2 text-xs tabular-nums"
+              title="Open Monthly Monitor & Analytics"
+            >
+              <span className="text-ink-muted">{monthName.slice(0, 3)} spent</span>
+              <span className="font-bold text-ink">
+                {formatMoney(monthSummary.expense, state.preferences.primaryCurrency, {
+                  compact: true,
+                })}
+              </span>
+              <span className="px-1.5 py-0.5 rounded-full bg-subtle border border-border text-[10px] font-medium text-ink-muted">
+                {monthSummary.count} tx
+              </span>
+            </button>
+
+            {/* Live 22K Gold Ticker Pill */}
+            <button
+              type="button"
+              onClick={() => setActiveView("savings")}
+              className="px-3.5 py-2.5 rounded-full bg-surface border border-border shadow-card hover:border-accent transition inline-flex items-center gap-2 text-xs tabular-nums"
+              title="Open FD & Gold Market Terminal"
+            >
+              <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
+              <TrendingUp className="w-3.5 h-3.5 text-accent" />
+              <span className="text-ink-muted">22K</span>
+              <span className="font-bold text-ink">
+                ₹{state.preferences.goldRate22kPerGram.toLocaleString("en-IN")}/g
+              </span>
+            </button>
           </div>
 
           <div className="lg:text-right">
