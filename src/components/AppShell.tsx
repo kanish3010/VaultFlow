@@ -115,7 +115,7 @@ export function AppShell() {
               onClick={() => setActiveView("dashboard")}
               className="flex items-center gap-2.5 text-left"
             >
-              <div className="w-10 h-10 rounded-full bg-ink text-white flex items-center justify-center font-bold text-sm tracking-tight shadow-soft">
+              <div className="w-10 h-10 rounded-full bg-accent text-white ring-2 ring-accent-pale flex items-center justify-center font-bold text-sm tracking-tight shadow-soft">
                 V₹
               </div>
               <div>
