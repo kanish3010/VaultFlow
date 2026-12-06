@@ -25,6 +25,7 @@ import {
 } from "@/lib/finance-math";
 import type { AppView, FlowType } from "@/types/finance";
 import { DashboardView } from "@/components/DashboardView";
+import { VaultFlowLogo } from "@/components/VaultFlowLogo";
 import { TransactionsView } from "@/components/TransactionsView";
 import { SavingsAssetsView } from "@/components/SavingsAssetsView";
 import { AnalyticsView } from "@/components/AnalyticsView";
@@ -113,14 +114,13 @@ export function AppShell() {
             <button
               type="button"
               onClick={() => setActiveView("dashboard")}
-              className="flex items-center gap-2.5 text-left"
+              className="flex items-center gap-2.5 text-left group"
             >
-              <div className="w-10 h-10 rounded-full bg-ink text-white ring-2 ring-accent flex items-center justify-center font-bold text-sm tracking-tight shadow-soft">
-                <span>V</span>
-                <span className="text-accent-soft">₹</span>
-              </div>
+              <VaultFlowLogo className="w-10 h-10 shrink-0 shadow-soft rounded-full transition-transform group-hover:scale-105" />
               <div>
-                <p className="text-sm font-bold text-ink leading-tight">Financial</p>
+                <p className="text-sm font-bold text-ink leading-tight">
+                  Vault<span className="text-accent">Flow</span>
+                </p>
                 <p className="text-xs text-ink-muted leading-tight">
                   {NAV_ITEMS.find((n) => n.id === activeView)?.label ?? "Dashboard"}
                 </p>
@@ -403,13 +403,16 @@ export function AppShell() {
             </button>
           </div>
 
-          <div className="lg:text-right">
-            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-ink">
-              Track every rupee clearly
-            </h1>
-            <p className="text-sm sm:text-base text-ink-faint">
-              Incomes, expenses, Bank FDs &amp; Gold in one flow
-            </p>
+          <div className="flex items-center gap-3 lg:flex-row-reverse">
+            <VaultFlowLogo className="w-10 h-10 shrink-0 shadow-soft rounded-full" />
+            <div className="lg:text-right">
+              <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-ink">
+                Track every rupee clearly
+              </h1>
+              <p className="text-sm sm:text-base text-ink-faint">
+                Incomes, expenses, Bank FDs &amp; Gold in one flow
+              </p>
+            </div>
           </div>
         </section>
 
