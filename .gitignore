@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Next.js build & static export outputs
+.next/
+out/
+
+# Local environment secrets
+.env*.local
+.env
+
+# Native Capacitor projects (generated via cap add)
+android/
+ios/
+
+# OS & TypeScript artifacts
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+npm-debug.log*
+my-health-ai-demo.mp4
