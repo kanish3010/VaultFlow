@@ -3,13 +3,13 @@
 @tailwind utilities;
 
 :root {
-  --bg-canvas: #f3f3f1;
+  --bg-canvas: #f8f9fa;
   --bg-surface: #ffffff;
-  --bg-subtle: #f7f7f5;
-  --border-hair: #eaeae7;
-  --ink-primary: #141414;
-  --ink-muted: #7e7e7c;
-  --accent-coral: #dd5b3e;
+  --bg-subtle: #f1f3f4;
+  --border-hair: #e8eaed;
+  --ink-primary: #202124;
+  --ink-muted: #5f6368;
+  --accent-primary: #1a73e8;
 }
 
 * {
@@ -43,10 +43,10 @@ select.appearance-none {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d8d8d4;
+  background: #dadce0;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #b6b6b1;
+  background: #bdc1c6;
 }

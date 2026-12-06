@@ -25,7 +25,7 @@ export function DarkSavingsGauge({
           cy="56"
           r={radius}
           fill="none"
-          stroke="#2A2A2A"
+          stroke="#3C4043"
           strokeWidth="8"
         />
         <circle
@@ -33,7 +33,7 @@ export function DarkSavingsGauge({
           cy="56"
           r={radius}
           fill="none"
-          stroke="#DD5B3E"
+          stroke="#4285F4"
           strokeWidth="8"
           strokeLinecap="round"
           strokeDasharray={circumference}
@@ -75,7 +75,7 @@ export function ConcentricWealthCircles({
 
   const sorted = [...nonZero].sort((a, b) => b.amount - a.amount).slice(0, 4);
   const diameters = [228, 176, 128, 82];
-  const fills = ["#FBECE8", "#F4BFB2", "#E98A74", "#DD5B3E"];
+  const fills = ["#E8F0FE", "#D2E3FC", "#8AB4F8", "#1A73E8"];
   const textColors = ["text-ink", "text-ink", "text-ink", "text-white"];
 
   return (
@@ -83,7 +83,7 @@ export function ConcentricWealthCircles({
       <div className="relative w-[228px] h-[228px] flex items-end justify-center">
         {sorted.map((item, idx) => {
           const size = diameters[idx] ?? 80;
-          const bg = fills[idx] ?? "#DD5B3E";
+          const bg = fills[idx] ?? "#1A73E8";
           const txt = textColors[idx] ?? "text-white";
           const isInnermost = idx === sorted.length - 1;
           return (
@@ -152,7 +152,7 @@ export function SparklineWave({ values }: { values: number[] }) {
       <path
         d={d}
         fill="none"
-        stroke="#DD5B3E"
+        stroke="#1A73E8"
         strokeWidth="2"
         strokeLinecap="round"
       />
@@ -309,14 +309,14 @@ export function CostEdgeArcGauge({
         <path
           d="M 24 92 A 64 64 0 0 1 152 92"
           fill="none"
-          stroke="#EAEAE7"
+          stroke="#E8EAED"
           strokeWidth="12"
           strokeLinecap="round"
         />
         <path
           d="M 24 92 A 64 64 0 0 1 152 92"
           fill="none"
-          stroke={hasHoldings ? "#DD5B3E" : "#141414"}
+          stroke={hasHoldings ? "#1A73E8" : "#202124"}
           strokeWidth="12"
           strokeLinecap="round"
           strokeDasharray={arcLength}
@@ -406,8 +406,8 @@ export function GoldPulseChart({
     >
       <defs>
         <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#DD5B3E" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="#DD5B3E" stopOpacity="0.01" />
+          <stop offset="0%" stopColor="#1A73E8" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#1A73E8" stopOpacity="0.01" />
         </linearGradient>
       </defs>
 
@@ -418,7 +418,7 @@ export function GoldPulseChart({
           y1={yPos}
           x2={width - 10}
           y2={yPos}
-          stroke="#EAEAE7"
+          stroke="#E8EAED"
           strokeWidth="1"
           strokeDasharray={idx === 2 ? undefined : "3 4"}
         />
@@ -440,8 +440,8 @@ export function GoldPulseChart({
             width={barWidth}
             height={barHeight}
             rx={Math.min(8, barWidth / 2)}
-            fill={isSelected ? "#F4BFB2" : "#FBECE8"}
-            opacity={isSelected ? 0.85 : 0.65}
+            fill={isSelected ? "#D2E3FC" : "#E8F0FE"}
+            opacity={isSelected ? 0.9 : 0.7}
             className="transition-all duration-300 cursor-pointer"
             onClick={() => onSelectDate?.(pt.date)}
             onMouseEnter={() => onSelectDate?.(pt.date)}
@@ -452,7 +452,7 @@ export function GoldPulseChart({
       <path
         d={linePath}
         fill="none"
-        stroke="#DD5B3E"
+        stroke="#1A73E8"
         strokeWidth="2.5"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -479,7 +479,7 @@ export function GoldPulseChart({
               cx={pt.x}
               cy={pt.y}
               r={isSelected ? 5.5 : 4}
-              fill={isSelected ? "#141414" : "#DD5B3E"}
+              fill={isSelected ? "#202124" : "#1A73E8"}
               stroke="#FFFFFF"
               strokeWidth="2.2"
             />
@@ -490,7 +490,7 @@ export function GoldPulseChart({
                 textAnchor="middle"
                 fontSize="10"
                 fontWeight={isSelected ? "600" : "500"}
-                fill={isSelected ? "#141414" : "#7E7E7C"}
+                fill={isSelected ? "#202124" : "#5F6368"}
               >
                 {formatShortChartDate(pt.date)}
               </text>

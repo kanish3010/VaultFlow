@@ -9,20 +9,20 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "#F3F3F1",
+        canvas: "#F8F9FA",
         surface: "#FFFFFF",
-        subtle: "#F7F7F5",
-        border: "#EAEAE7",
+        subtle: "#F1F3F4",
+        border: "#E8EAED",
         ink: {
-          DEFAULT: "#141414",
-          muted: "#7E7E7C",
-          faint: "#A6A6A3",
+          DEFAULT: "#202124",
+          muted: "#5F6368",
+          faint: "#80868B",
         },
         accent: {
-          DEFAULT: "#DD5B3E",
-          soft: "#E98A74",
-          tint: "#F4BFB2",
-          pale: "#FBECE8",
+          DEFAULT: "#1A73E8",
+          soft: "#4285F4",
+          tint: "#D2E3FC",
+          pale: "#E8F0FE",
         },
       },
       borderRadius: {
@@ -30,16 +30,17 @@ const config: Config = {
         pill: "9999px",
       },
       boxShadow: {
-        card: "0 1px 2px rgba(20, 20, 20, 0.03), 0 8px 24px rgba(20, 20, 20, 0.03)",
-        soft: "0 4px 14px rgba(20, 20, 20, 0.05)",
+        card: "0 1px 2px rgba(60, 64, 67, 0.06), 0 4px 16px rgba(60, 64, 67, 0.04)",
+        soft: "0 2px 10px rgba(60, 64, 67, 0.08)",
       },
       fontFamily: {
         sans: [
-          "Inter",
+          "var(--font-jakarta)",
+          "Google Sans",
+          "Roboto",
           "-apple-system",
           "BlinkMacSystemFont",
           "Segoe UI",
-          "Roboto",
           "system-ui",
           "sans-serif",
         ],
