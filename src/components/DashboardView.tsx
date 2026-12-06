@@ -192,7 +192,7 @@ export function DashboardView({
         {/* Card 1: Primary Wallet / Account Card */}
         <div className="xl:col-span-7 bg-surface rounded-bento border border-border shadow-card p-5 flex flex-col justify-between gap-4">
           <div className="space-y-4">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="text-sm font-bold tracking-tight text-ink uppercase">
                   {accountFilter === "all"
@@ -210,57 +210,38 @@ export function DashboardView({
                 </span>
               </div>
 
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (vaultPanelOpen) {
-                      setVaultPanelOpen(false);
-                      return;
-                    }
-                    const targetAcc = selectedAccount;
-                    setVaultPanelMode(targetAcc ? "edit" : "add");
-                    setVaultBankName(targetAcc?.bankName ?? "");
-                    setVaultName(targetAcc?.name ?? "");
-                    setVaultType(targetAcc?.accountType ?? "bank");
-                    setVaultLastFour(targetAcc?.lastFour ?? "");
-                    setVaultOpening(String(targetAcc?.openingBalance ?? 0));
-                    setVaultDetails(targetAcc?.details ?? "");
-                    setVaultPanelOpen(true);
-                  }}
-                  className={`px-2.5 py-1.5 rounded-full border text-[11px] font-medium transition inline-flex items-center gap-1 ${
-                    vaultPanelOpen
-                      ? "bg-ink text-white border-ink"
-                      : "bg-subtle border-border text-ink hover:border-accent"
-                  }`}
-                  title="Add or edit bank name & vault details"
-                >
-                  <Pencil className="w-3 h-3" />
-                  <span>Bank / Vault</span>
-                </button>
-
-                <div className="relative">
-                  <select
-                    value={accountFilter}
-                    onChange={(e) => setAccountFilter(e.target.value)}
-                    aria-label="Filter account"
-                    className="appearance-none bg-subtle border border-border rounded-full pl-3 pr-7 py-1.5 text-xs font-medium text-ink focus:outline-none focus:border-accent cursor-pointer"
-                  >
-                    <option value="all">All Accounts</option>
-                    {state.accounts.map((acc) => (
-                      <option key={acc.id} value={acc.id}>
-                        {acc.bankName ? `${acc.bankName} · ${acc.name}` : acc.name}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="w-3.5 h-3.5 text-ink-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                </div>
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (vaultPanelOpen) {
+                    setVaultPanelOpen(false);
+                    return;
+                  }
+                  const targetAcc = selectedAccount;
+                  setVaultPanelMode(targetAcc ? "edit" : "add");
+                  setVaultBankName(targetAcc?.bankName ?? "");
+                  setVaultName(targetAcc?.name ?? "");
+                  setVaultType(targetAcc?.accountType ?? "bank");
+                  setVaultLastFour(targetAcc?.lastFour ?? "");
+                  setVaultOpening(String(targetAcc?.openingBalance ?? 0));
+                  setVaultDetails(targetAcc?.details ?? "");
+                  setVaultPanelOpen(true);
+                }}
+                className={`px-3 py-1.5 rounded-full border text-[11px] font-medium transition inline-flex items-center gap-1.5 shrink-0 ${
+                  vaultPanelOpen
+                    ? "bg-ink text-white border-ink"
+                    : "bg-subtle border-border text-ink hover:border-accent"
+                }`}
+                title="Add or edit bank name & vault details"
+              >
+                <Pencil className="w-3 h-3" />
+                <span>Bank / Vault</span>
+              </button>
             </div>
 
-            <div className="rounded-2xl bg-subtle/80 border border-border/80 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="rounded-2xl bg-subtle/80 border border-border/80 p-4 sm:p-5 space-y-3.5">
               <div>
-                <p className="text-[11px] text-ink-muted">
+                <p className="text-xs text-ink-muted">
                   {accountFilter === "all"
                     ? "Liquid cash & bank balance"
                     : selectedAccount?.bankName
@@ -268,11 +249,11 @@ export function DashboardView({
                     : `${selectedAccount?.name} balance`}
                 </p>
                 {accountFilter !== "all" && selectedAccount?.details && (
-                  <p className="text-[10px] text-ink-muted mt-0.5">
+                  <p className="text-[11px] text-ink-muted mt-0.5">
                     {selectedAccount.details}
                   </p>
                 )}
-                <p className="text-2xl font-bold tracking-tight text-ink mt-0.5">
+                <p className="text-3xl font-bold tracking-tight text-ink tabular-nums mt-1">
                   <span className="text-accent mr-0.5">
                     {metrics.targetCurrency === "INR" ? "₹" : ""}
                   </span>
@@ -282,11 +263,12 @@ export function DashboardView({
                   ).replace(/^₹\s?/, "")}
                 </p>
               </div>
-              <div className="flex flex-wrap sm:justify-end gap-1 max-w-full sm:max-w-[230px]">
+
+              <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-border/70">
                 <button
                   type="button"
                   onClick={() => setAccountFilter("all")}
-                  className={`px-2.5 py-1 rounded-full text-[10px] font-medium border transition ${
+                  className={`px-3 py-1 rounded-full text-[11px] font-medium border transition ${
                     accountFilter === "all"
                       ? "bg-ink text-white border-ink"
                       : "bg-surface text-ink-muted border-border hover:text-ink"
@@ -299,7 +281,7 @@ export function DashboardView({
                     key={acc.id}
                     type="button"
                     onClick={() => setAccountFilter(acc.id)}
-                    className={`px-2.5 py-1 rounded-full text-[10px] font-medium border transition truncate max-w-[115px] ${
+                    className={`px-3 py-1 rounded-full text-[11px] font-medium border transition truncate max-w-[130px] ${
                       accountFilter === acc.id
                         ? "bg-ink text-white border-ink"
                         : "bg-surface text-ink-muted border-border hover:text-ink"
@@ -454,27 +436,23 @@ export function DashboardView({
                 onClick={() => onOpenEntry("transaction", "income")}
                 className="py-2.5 px-4 rounded-full bg-ink text-white text-xs font-semibold hover:opacity-90 transition flex items-center justify-center gap-1.5 shadow-soft"
               >
-                <span className="w-4 h-4 rounded-full bg-white/15 flex items-center justify-center">
-                  <Plus className="w-3 h-3" />
-                </span>
+                <Plus className="w-3.5 h-3.5" />
                 Income
               </button>
               <button
                 type="button"
                 onClick={() => onOpenEntry("transaction", "expense")}
-                className="py-2.5 px-4 rounded-full bg-subtle border border-border text-ink text-xs font-semibold hover:border-accent transition flex items-center justify-center gap-1.5"
+                className="py-2.5 px-4 rounded-full bg-accent-pale text-accent border border-accent/20 text-xs font-semibold hover:bg-accent hover:text-white transition flex items-center justify-center gap-1.5"
               >
-                <span className="w-4 h-4 rounded-full bg-accent text-white flex items-center justify-center">
-                  <Plus className="w-3 h-3" />
-                </span>
+                <Plus className="w-3.5 h-3.5" />
                 Expense
               </button>
             </div>
           </div>
 
           <div className="flex items-center justify-between pt-3.5 border-t border-border/70 gap-2">
-            <div>
-              <p className="text-[11px] text-ink-muted">Monthly saving goal</p>
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-xs text-ink-muted">Monthly goal:</span>
               {editingGoal ? (
                 <form
                   onSubmit={(e) => {
@@ -484,7 +462,7 @@ export function DashboardView({
                     });
                     setEditingGoal(false);
                   }}
-                  className="flex items-center gap-1.5 mt-0.5"
+                  className="flex items-center gap-1.5"
                 >
                   <input
                     type="number"
@@ -509,7 +487,7 @@ export function DashboardView({
                     setGoalDraft(String(state.preferences.monthlySavingsGoal));
                     setEditingGoal(true);
                   }}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:text-accent transition"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-ink hover:text-accent transition tabular-nums"
                   title="Edit monthly saving goal"
                 >
                   <span>
@@ -525,173 +503,128 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => onNavigate("transactions")}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-ink hover:text-accent transition"
+              className="text-xs font-semibold text-accent hover:underline transition shrink-0"
             >
-              <span className="w-5 h-5 rounded-full bg-accent text-white flex items-center justify-center text-[10px]">
-                →
-              </span>
-              Full ledger
+              Full ledger →
             </button>
           </div>
         </div>
 
         {/* Card 2: Total Income & Total Expenses Stack */}
         <div className="xl:col-span-5 flex flex-col gap-3">
-          <div className="bg-surface rounded-bento border border-border shadow-card p-5 flex-1 flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
-                <div className="w-7 h-7 rounded-full bg-subtle border border-border flex items-center justify-center">
-                  <ArrowDownLeft className="w-3.5 h-3.5 text-ink" />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onOpenEntry("transaction", "income")}
-                  title="Add income"
-                  aria-label="Add income"
-                  className="w-7 h-7 rounded-full bg-ink text-white flex items-center justify-center hover:opacity-90 transition"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                </button>
-              </div>
-              <div className="flex items-center gap-1.5">
-                {incomeTimeframe === "monthly" && (
-                  <div className="relative">
-                    <select
-                      value={incomeMonth}
-                      onChange={(e) => setIncomeMonth(e.target.value)}
-                      aria-label="Select income month"
-                      className="appearance-none bg-subtle border border-border rounded-full pl-2.5 pr-6 py-1 text-[11px] font-medium text-ink focus:outline-none cursor-pointer"
-                    >
-                      {availableMonths.map((mk) => (
-                        <option key={mk} value={mk}>
-                          {formatMonthKey(mk, true)}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown className="w-3 h-3 text-ink-muted absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  </div>
-                )}
-                <div className="relative">
-                  <select
-                    value={incomeTimeframe}
-                    onChange={(e) =>
-                      setIncomeTimeframe(e.target.value as TimeframeFilter)
-                    }
-                    aria-label="Income timeframe"
-                    className="appearance-none bg-subtle border border-border rounded-full pl-3 pr-7 py-1 text-[11px] font-medium text-ink focus:outline-none cursor-pointer"
+          {(
+            [
+              {
+                key: "income",
+                label: "Total income",
+                flowType: "income" as const,
+                timeframe: incomeTimeframe,
+                setTimeframe: setIncomeTimeframe,
+                month: incomeMonth,
+                setMonth: setIncomeMonth,
+                amount: displayedTotalIncome,
+                currency: incomeMetrics.targetCurrency,
+                iconBg: "bg-accent-pale text-accent",
+                Icon: ArrowDownLeft,
+                actionLabel: "+ Add",
+                onAction: () => onOpenEntry("transaction", "income"),
+              },
+              {
+                key: "expense",
+                label: "Total expenses",
+                flowType: "expense" as const,
+                timeframe: expenseTimeframe,
+                setTimeframe: setExpenseTimeframe,
+                month: expenseMonth,
+                setMonth: setExpenseMonth,
+                amount: displayedTotalExpense,
+                currency: expenseMetrics.targetCurrency,
+                iconBg: "bg-subtle border border-border text-ink",
+                Icon: ArrowUpRight,
+                actionLabel: "Chart mode →",
+                onAction: () => onNavigate("analytics"),
+              },
+            ] as const
+          ).map((card) => (
+            <div
+              key={card.key}
+              className="bg-surface rounded-bento border border-border shadow-card p-5 flex-1 flex flex-col justify-between gap-4"
+            >
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2.5">
+                  <span
+                    className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${card.iconBg}`}
                   >
-                    <option value="daily">Daily</option>
-                    <option value="weekly">Weekly</option>
-                    <option value="monthly">Monthly</option>
-                    <option value="yearly">Yearly</option>
-                    <option value="all">All Time</option>
-                  </select>
-                  <ChevronDown className="w-3 h-3 text-ink-muted absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-                </div>
-              </div>
-            </div>
-            <div className="mt-3">
-              <p className="text-xs text-ink-muted">
-                Total income
-                {incomeTimeframe === "monthly"
-                  ? ` · ${formatMonthKey(incomeMonth, false)}`
-                  : ""}
-              </p>
-              <p className="text-2xl font-bold tracking-tight text-ink mt-0.5">
-                <span className="text-accent mr-0.5">
-                  {incomeMetrics.targetCurrency === "INR" ? "₹" : ""}
-                </span>
-                {formatMoney(
-                  displayedTotalIncome,
-                  incomeMetrics.targetCurrency
-                ).replace(/^₹\s?/, "")}
-              </p>
-            </div>
-          </div>
-
-          <div className="bg-surface rounded-bento border border-border shadow-card p-5 flex-1 flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
-                <div className="w-7 h-7 rounded-full bg-subtle border border-border flex items-center justify-center">
-                  <ArrowUpRight className="w-3.5 h-3.5 text-ink" />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onOpenEntry("transaction", "expense")}
-                  title="Add expense"
-                  aria-label="Add expense"
-                  className="w-7 h-7 rounded-full bg-accent text-white flex items-center justify-center hover:opacity-90 transition"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                </button>
-              </div>
-              <div className="flex items-center gap-1.5">
-                {expenseTimeframe === "monthly" && (
-                  <div className="relative">
-                    <select
-                      value={expenseMonth}
-                      onChange={(e) => setExpenseMonth(e.target.value)}
-                      aria-label="Select expense month"
-                      className="appearance-none bg-subtle border border-border rounded-full pl-2.5 pr-6 py-1 text-[11px] font-medium text-ink focus:outline-none cursor-pointer"
-                    >
-                      {availableMonths.map((mk) => (
-                        <option key={mk} value={mk}>
-                          {formatMonthKey(mk, true)}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown className="w-3 h-3 text-ink-muted absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  </div>
-                )}
-                <div className="relative">
-                  <select
-                    value={expenseTimeframe}
-                    onChange={(e) =>
-                      setExpenseTimeframe(e.target.value as TimeframeFilter)
-                    }
-                    aria-label="Expense timeframe"
-                    className="appearance-none bg-subtle border border-border rounded-full pl-3 pr-7 py-1 text-[11px] font-medium text-ink focus:outline-none cursor-pointer"
-                  >
-                    <option value="daily">Daily</option>
-                    <option value="weekly">Weekly</option>
-                    <option value="monthly">Monthly</option>
-                    <option value="yearly">Yearly</option>
-                    <option value="all">All Time</option>
-                  </select>
-                  <ChevronDown className="w-3 h-3 text-ink-muted absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-                </div>
-              </div>
-            </div>
-            <div className="mt-3 flex items-end justify-between gap-2">
-              <div>
-                <p className="text-xs text-ink-muted">
-                  Total expenses
-                  {expenseTimeframe === "monthly"
-                    ? ` · ${formatMonthKey(expenseMonth, false)}`
-                    : ""}
-                </p>
-                <p className="text-2xl font-bold tracking-tight text-ink mt-0.5">
-                  <span className="text-accent mr-0.5">
-                    {expenseMetrics.targetCurrency === "INR" ? "₹" : ""}
+                    <card.Icon className="w-4 h-4" />
                   </span>
-                  {formatMoney(
-                    displayedTotalExpense,
-                    expenseMetrics.targetCurrency
-                  ).replace(/^₹\s?/, "")}
-                </p>
+                  <span className="text-xs font-semibold text-ink">
+                    {card.label}
+                  </span>
+                </div>
+
+                <div className="flex items-center bg-subtle border border-border rounded-full p-0.5">
+                  {card.timeframe === "monthly" && (
+                    <div className="relative">
+                      <select
+                        value={card.month}
+                        onChange={(e) => card.setMonth(e.target.value)}
+                        aria-label={`Select ${card.key} month`}
+                        className="appearance-none bg-transparent pl-2.5 pr-5 py-1 text-[11px] font-medium text-ink focus:outline-none cursor-pointer"
+                      >
+                        {availableMonths.map((mk) => (
+                          <option key={mk} value={mk}>
+                            {formatMonthKey(mk, true)}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="w-3 h-3 text-ink-muted absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    </div>
+                  )}
+                  <div className="relative">
+                    <select
+                      value={card.timeframe}
+                      onChange={(e) =>
+                        card.setTimeframe(e.target.value as TimeframeFilter)
+                      }
+                      aria-label={`${card.key} timeframe`}
+                      className="appearance-none bg-surface border border-border rounded-full pl-2.5 pr-6 py-1 text-[11px] font-medium text-ink focus:outline-none cursor-pointer"
+                    >
+                      <option value="daily">Daily</option>
+                      <option value="weekly">Weekly</option>
+                      <option value="monthly">Monthly</option>
+                      <option value="yearly">Yearly</option>
+                      <option value="all">All Time</option>
+                    </select>
+                    <ChevronDown className="w-3 h-3 text-ink-muted absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  </div>
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => onNavigate("analytics")}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-ink-muted hover:text-accent transition text-right"
-              >
-                <span className="w-4 h-4 rounded-full bg-accent text-white flex items-center justify-center text-[9px] shrink-0">
-                  ↗
-                </span>
-                Chart mode
-              </button>
+
+              <div className="flex items-end justify-between gap-2">
+                <div>
+                  <p className="text-[11px] text-ink-muted">
+                    {card.timeframe === "monthly"
+                      ? formatMonthKey(card.month, false)
+                      : `${card.timeframe.charAt(0).toUpperCase()}${card.timeframe.slice(1)} view`}
+                  </p>
+                  <p className="text-2xl sm:text-[26px] font-bold tracking-tight text-ink tabular-nums mt-0.5">
+                    <span className="text-accent mr-0.5">
+                      {card.currency === "INR" ? "₹" : ""}
+                    </span>
+                    {formatMoney(card.amount, card.currency).replace(/^₹\s?/, "")}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={card.onAction}
+                  className="text-xs font-semibold text-accent hover:underline transition shrink-0"
+                >
+                  {card.actionLabel}
+                </button>
+              </div>
             </div>
-          </div>
+          ))}
         </div>
       </div>
 
