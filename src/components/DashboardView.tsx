@@ -279,67 +279,66 @@ export function DashboardView({
 
   return (
     <div className="space-y-7">
-      {/* Row 1: Clean & Bold Summary Cards (Click to Expand) */}
+      {/* Row 1: Breathable Capsule Strip (2+1 on mobile, 3-col on tablet/desktop) */}
       <div className="space-y-5">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6">
           {capsules.map((cap) => {
             const isOpen = expandedCard === cap.key;
-            const subtitle =
-              cap.key === "vault"
-                ? `${cap.meta} · Liquid balance`
-                : `${cap.meta} · ${
-                    cap.key === "income" ? "Total inflow" : "Total outflow"
-                  }`;
+            const spanClass =
+              cap.key === "vault" ? "col-span-2 sm:col-span-1" : "col-span-1";
             return (
               <button
                 key={cap.key}
                 type="button"
                 onClick={() => toggleCard(cap.key)}
                 aria-expanded={isOpen}
-                className={`rounded-bento p-6 flex flex-col justify-between gap-5 text-left transition-all group ${
+                className={`${spanClass} rounded-full px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-left transition-all group ${
                   isOpen
                     ? "neu-inset ring-2 ring-accent/35"
-                    : "neu-card hover:ring-1 hover:ring-accent/30"
+                    : "neu-pill hover:ring-1 hover:ring-accent/30"
                 }`}
               >
-                <div className="flex items-center justify-between gap-3 w-full">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span
-                      className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
-                        cap.key === "vault"
-                          ? "neu-primary"
-                          : "neu-knob text-accent"
-                      }`}
-                    >
-                      <cap.Icon className="w-4 h-4" />
-                    </span>
-                    <span className="text-sm font-bold tracking-tight text-ink truncate">
-                      {cap.title}
-                    </span>
-                  </div>
-
+                <div className="flex items-center gap-2.5 min-w-0">
                   <span
-                    className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all ${
-                      isOpen
-                        ? "neu-primary rotate-45"
-                        : "neu-knob text-ink-muted group-hover:text-accent"
+                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center shrink-0 ${
+                      cap.key === "vault"
+                        ? "neu-primary"
+                        : "neu-knob text-accent"
                     }`}
                   >
-                    <Plus className="w-4 h-4" />
+                    <cap.Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   </span>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1 text-[10px] sm:text-[11px] text-ink-muted leading-tight">
+                      <span className="font-semibold text-ink truncate">
+                        {cap.title}
+                      </span>
+                      <span
+                        className={`truncate text-ink-faint ${
+                          cap.key !== "vault" ? "hidden sm:inline" : ""
+                        }`}
+                      >
+                        · {cap.meta}
+                      </span>
+                    </div>
+                    <p className="text-sm sm:text-base font-bold tracking-tight text-ink tabular-nums leading-tight mt-0.5 truncate">
+                      <span className="text-accent mr-0.5">
+                        {cap.currency === "INR" ? "₹" : ""}
+                      </span>
+                      {cap.value}
+                    </p>
+                  </div>
                 </div>
 
-                <div>
-                  <p className="text-3xl font-bold tracking-tight text-ink tabular-nums leading-none truncate">
-                    <span className="text-accent mr-0.5">
-                      {cap.currency === "INR" ? "₹" : ""}
-                    </span>
-                    {cap.value}
-                  </p>
-                  <p className="text-xs font-medium text-ink-muted mt-2 truncate">
-                    {subtitle}
-                  </p>
-                </div>
+                <span
+                  className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                    isOpen
+                      ? "neu-primary rotate-45"
+                      : "neu-knob text-ink-muted group-hover:text-accent"
+                  }`}
+                >
+                  <Plus className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                </span>
               </button>
             );
           })}
@@ -347,7 +346,7 @@ export function DashboardView({
 
         {/* Expanded Vault / Bank Details Sheet */}
         {expandedCard === "vault" && (
-          <div className="rounded-bento neu-card ring-1 ring-accent/30 p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="rounded-3xl neu-card ring-1 ring-accent/30 p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
             <div className="lg:col-span-5 space-y-3">
               <div className="space-y-1.5">
                 <p className="text-[11px] font-medium text-ink-muted">
@@ -599,7 +598,7 @@ export function DashboardView({
 
         {/* Expanded Income / Expense Quick Entry & Period Sheet */}
         {activeFlowCard && (
-          <div className="rounded-bento neu-card ring-1 ring-accent/30 p-5 sm:p-6 space-y-4">
+          <div className="rounded-3xl neu-card ring-1 ring-accent/30 p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold text-ink">
                 {activeFlowCard === "income"
