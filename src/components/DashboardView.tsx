@@ -51,8 +51,17 @@ export function DashboardView({
   onOpenEntry,
   onEditEntry,
 }: DashboardViewProps) {
-  const { state, updatePreferences, addAccount, updateAccount } = useFinance();
+  const { state, updatePreferences, addAccount, updateAccount, addTransaction } =
+    useFinance();
   const currentMonthKey = getLocalDateIso().slice(0, 7);
+  const [expandedCard, setExpandedCard] = useState<
+    "vault" | "income" | "expense" | null
+  >(null);
+  const [quickTitle, setQuickTitle] = useState("");
+  const [quickAmount, setQuickAmount] = useState("");
+  const [quickCategory, setQuickCategory] = useState("");
+  const [quickAccountId, setQuickAccountId] = useState("");
+  const [quickDate, setQuickDate] = useState(() => getLocalDateIso());
   const [incomeTimeframe, setIncomeTimeframe] =
     useState<TimeframeFilter>("monthly");
   const [incomeMonth, setIncomeMonth] = useState<string>(currentMonthKey);
@@ -70,7 +79,6 @@ export function DashboardView({
   const [goalDraft, setGoalDraft] = useState(
     String(state.preferences.monthlySavingsGoal)
   );
-  const [vaultPanelOpen, setVaultPanelOpen] = useState(false);
   const [vaultPanelMode, setVaultPanelMode] = useState<"edit" | "add">("edit");
   const [vaultBankName, setVaultBankName] = useState("");
   const [vaultName, setVaultName] = useState("");
@@ -185,116 +193,223 @@ export function DashboardView({
     ];
   }, [circleMode, metrics]);
 
+  const toggleCard = (card: "vault" | "income" | "expense") => {
+    if (expandedCard === card) {
+      setExpandedCard(null);
+      return;
+    }
+    if (card === "vault") {
+      const targetAcc = selectedAccount;
+      setVaultPanelMode(targetAcc ? "edit" : "add");
+      setVaultBankName(targetAcc?.bankName ?? "");
+      setVaultName(targetAcc?.name ?? "");
+      setVaultType(targetAcc?.accountType ?? "bank");
+      setVaultLastFour(targetAcc?.lastFour ?? "");
+      setVaultOpening(String(targetAcc?.openingBalance ?? 0));
+      setVaultDetails(targetAcc?.details ?? "");
+    } else {
+      const firstCat =
+        state.categories.find((c) => c.flowType === card)?.name ?? "General";
+      setQuickTitle("");
+      setQuickAmount("");
+      setQuickCategory(firstCat);
+      setQuickAccountId(
+        accountFilter !== "all" ? accountFilter : state.accounts[0]?.id ?? ""
+      );
+      setQuickDate(getLocalDateIso());
+    }
+    setExpandedCard(card);
+  };
+
   return (
     <div className="space-y-4">
-      {/* Row 1 Bento Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-4">
-        {/* Card 1: Primary Wallet / Account Card */}
-        <div className="xl:col-span-7 bg-surface rounded-bento border border-border shadow-card p-5 flex flex-col justify-between gap-4">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between gap-2">
+      {/* Row 1: Compact Click-to-Expand Summary Strip */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-start">
+        {/* Card 1: Dark Obsidian & Blue Vault Card (Click to Expand Bank / Vault Details) */}
+        <div
+          className={`rounded-2xl bg-ink text-white border border-ink shadow-card transition-all p-4 ${
+            expandedCard === "vault"
+              ? "md:col-span-3 ring-2 ring-accent/40"
+              : "hover:ring-2 hover:ring-accent/35"
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => toggleCard("vault")}
+            aria-expanded={expandedCard === "vault"}
+            className="w-full text-left flex flex-col justify-between gap-2.5 group"
+          >
+            <div className="flex items-center justify-between gap-2 w-full">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="text-sm font-bold tracking-tight text-ink uppercase">
-                  {accountFilter === "all"
-                    ? "VAULT"
-                    : selectedAccount?.accountType ?? "BANK"}
+                <span className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center shrink-0">
+                  <Wallet className="w-3.5 h-3.5 text-accent-soft" />
                 </span>
-                <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
-                {selectedAccount?.bankName && accountFilter !== "all" && (
-                  <span className="text-xs font-semibold text-ink truncate">
-                    {selectedAccount.bankName}
-                  </span>
-                )}
-                <span className="text-xs text-ink-muted font-medium">
+                <span className="text-[11px] font-bold tracking-wider uppercase text-white/90 truncate">
+                  {accountFilter === "all"
+                    ? "Vault"
+                    : selectedAccount?.bankName || selectedAccount?.name}
+                </span>
+                <span className="text-[11px] text-white/50 font-medium shrink-0">
                   •••• {selectedAccount?.lastFour ?? "0000"}
                 </span>
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  if (vaultPanelOpen) {
-                    setVaultPanelOpen(false);
-                    return;
-                  }
-                  const targetAcc = selectedAccount;
-                  setVaultPanelMode(targetAcc ? "edit" : "add");
-                  setVaultBankName(targetAcc?.bankName ?? "");
-                  setVaultName(targetAcc?.name ?? "");
-                  setVaultType(targetAcc?.accountType ?? "bank");
-                  setVaultLastFour(targetAcc?.lastFour ?? "");
-                  setVaultOpening(String(targetAcc?.openingBalance ?? 0));
-                  setVaultDetails(targetAcc?.details ?? "");
-                  setVaultPanelOpen(true);
-                }}
-                className={`px-3 py-1.5 rounded-full border text-[11px] font-medium transition inline-flex items-center gap-1.5 shrink-0 ${
-                  vaultPanelOpen
-                    ? "bg-ink text-white border-ink"
-                    : "bg-subtle border-border text-ink hover:border-accent"
-                }`}
-                title="Add or edit bank name & vault details"
-              >
-                <Pencil className="w-3 h-3" />
-                <span>Bank / Vault</span>
-              </button>
-            </div>
-
-            <div className="rounded-2xl bg-subtle/80 border border-border/80 p-4 sm:p-5 space-y-3.5">
-              <div>
-                <p className="text-xs text-ink-muted">
-                  {accountFilter === "all"
-                    ? "Liquid cash & bank balance"
-                    : selectedAccount?.bankName
-                    ? `${selectedAccount.bankName} · ${selectedAccount.name}`
-                    : `${selectedAccount?.name} balance`}
-                </p>
-                {accountFilter !== "all" && selectedAccount?.details && (
-                  <p className="text-[11px] text-ink-muted mt-0.5">
-                    {selectedAccount.details}
-                  </p>
-                )}
-                <p className="text-3xl font-bold tracking-tight text-ink tabular-nums mt-1">
-                  <span className="text-accent mr-0.5">
-                    {metrics.targetCurrency === "INR" ? "₹" : ""}
-                  </span>
-                  {formatMoney(
-                    metrics.liquidBalance,
-                    metrics.targetCurrency
-                  ).replace(/^₹\s?/, "")}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-border/70">
-                <button
-                  type="button"
-                  onClick={() => setAccountFilter("all")}
-                  className={`px-3 py-1 rounded-full text-[11px] font-medium border transition ${
-                    accountFilter === "all"
-                      ? "bg-ink text-white border-ink"
-                      : "bg-surface text-ink-muted border-border hover:text-ink"
+              <span className="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-medium text-white/80 inline-flex items-center gap-1 shrink-0 group-hover:bg-accent group-hover:text-white transition">
+                <span>
+                  {expandedCard === "vault"
+                    ? "Close"
+                    : `${state.accounts.length} vaults`}
+                </span>
+                <Plus
+                  className={`w-3 h-3 transition-transform ${
+                    expandedCard === "vault" ? "rotate-45" : ""
                   }`}
-                >
-                  All
-                </button>
-                {state.accounts.map((acc) => (
-                  <button
-                    key={acc.id}
-                    type="button"
-                    onClick={() => setAccountFilter(acc.id)}
-                    className={`px-3 py-1 rounded-full text-[11px] font-medium border transition truncate max-w-[130px] ${
-                      accountFilter === acc.id
-                        ? "bg-ink text-white border-ink"
-                        : "bg-surface text-ink-muted border-border hover:text-ink"
-                    }`}
-                    title={acc.bankName ? `${acc.bankName} — ${acc.name}` : acc.name}
-                  >
-                    {acc.bankName || acc.name}
-                  </button>
-                ))}
-              </div>
+                />
+              </span>
             </div>
 
-            {vaultPanelOpen && (
+            <div className="flex items-baseline justify-between gap-2 w-full">
+              <p className="text-[26px] font-bold tracking-tight text-white tabular-nums leading-none">
+                <span className="text-accent-soft mr-0.5">
+                  {metrics.targetCurrency === "INR" ? "₹" : ""}
+                </span>
+                {formatMoney(
+                  metrics.liquidBalance,
+                  metrics.targetCurrency
+                ).replace(/^₹\s?/, "")}
+              </p>
+              <span className="text-[10px] text-white/55 truncate">
+                {accountFilter === "all" ? "Liquid balance" : "Selected account"}
+              </span>
+            </div>
+
+            <div className="h-1 w-full rounded-full bg-white/10 overflow-hidden">
+              <div
+                style={{
+                  width: `${
+                    metrics.liquidBalance > 0
+                      ? Math.min(100, Math.max(18, metrics.savingsRate))
+                      : 28
+                  }%`,
+                }}
+                className="h-full rounded-full bg-accent transition-all duration-500"
+              />
+            </div>
+          </button>
+
+          {expandedCard === "vault" && (
+            <div className="mt-4 rounded-xl bg-surface text-ink p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+              {/* Left: Account Pills & Monthly Saving Goal */}
+              <div className="lg:col-span-5 space-y-3">
+                <div className="space-y-1.5">
+                  <p className="text-[11px] font-medium text-ink-muted">
+                    Select Account / Wallet
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setAccountFilter("all")}
+                      className={`px-3 py-1 rounded-full text-[11px] font-medium border transition ${
+                        accountFilter === "all"
+                          ? "bg-ink text-white border-ink"
+                          : "bg-subtle text-ink-muted border-border hover:text-ink"
+                      }`}
+                    >
+                      All
+                    </button>
+                    {state.accounts.map((acc) => (
+                      <button
+                        key={acc.id}
+                        type="button"
+                        onClick={() => {
+                          setAccountFilter(acc.id);
+                          setVaultPanelMode("edit");
+                          setVaultBankName(acc.bankName ?? "");
+                          setVaultName(acc.name);
+                          setVaultType(acc.accountType);
+                          setVaultLastFour(acc.lastFour ?? "");
+                          setVaultOpening(String(acc.openingBalance ?? 0));
+                          setVaultDetails(acc.details ?? "");
+                        }}
+                        className={`px-3 py-1 rounded-full text-[11px] font-medium border transition truncate max-w-[140px] ${
+                          accountFilter === acc.id
+                            ? "bg-ink text-white border-ink"
+                            : "bg-subtle text-ink-muted border-border hover:text-ink"
+                        }`}
+                      >
+                        {acc.bankName || acc.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="rounded-xl bg-subtle/80 border border-border px-3.5 py-2.5 flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-[10px] text-ink-muted">
+                      Monthly saving goal
+                    </p>
+                    {editingGoal ? (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          updatePreferences({
+                            monthlySavingsGoal: Math.max(
+                              0,
+                              Number(goalDraft) || 0
+                            ),
+                          });
+                          setEditingGoal(false);
+                        }}
+                        className="flex items-center gap-1.5 mt-1"
+                      >
+                        <input
+                          type="number"
+                          min="0"
+                          step="1"
+                          autoFocus
+                          value={goalDraft}
+                          onChange={(e) => setGoalDraft(e.target.value)}
+                          className="w-24 rounded-full bg-surface border border-accent px-2.5 py-0.5 text-xs font-semibold text-ink focus:outline-none"
+                        />
+                        <button
+                          type="submit"
+                          className="px-2.5 py-0.5 rounded-full bg-ink text-white text-[10px] font-medium"
+                        >
+                          Save
+                        </button>
+                      </form>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setGoalDraft(
+                            String(state.preferences.monthlySavingsGoal)
+                          );
+                          setEditingGoal(true);
+                        }}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-ink hover:text-accent transition tabular-nums mt-0.5"
+                      >
+                        <span>
+                          {formatMoney(
+                            state.preferences.monthlySavingsGoal,
+                            metrics.targetCurrency
+                          )}
+                        </span>
+                        <Pencil className="w-3 h-3 text-ink-muted" />
+                      </button>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate("transactions")}
+                    className="text-xs font-semibold text-accent hover:underline shrink-0"
+                  >
+                    Full ledger →
+                  </button>
+                </div>
+              </div>
+
+              {/* Right: Add / Edit Bank & Vault Form */}
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -313,9 +428,9 @@ export function DashboardView({
                   } else {
                     addAccount(payload);
                   }
-                  setVaultPanelOpen(false);
+                  setExpandedCard(null);
                 }}
-                className="rounded-2xl bg-subtle border border-border p-3.5 space-y-2.5"
+                className="lg:col-span-7 rounded-2xl bg-subtle/80 border border-border p-3.5 space-y-2.5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-ink">
@@ -332,7 +447,9 @@ export function DashboardView({
                         setVaultName(selectedAccount?.name ?? "");
                         setVaultType(selectedAccount?.accountType ?? "bank");
                         setVaultLastFour(selectedAccount?.lastFour ?? "");
-                        setVaultOpening(String(selectedAccount?.openingBalance ?? 0));
+                        setVaultOpening(
+                          String(selectedAccount?.openingBalance ?? 0)
+                        );
                         setVaultDetails(selectedAccount?.details ?? "");
                       }}
                       className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium transition ${
@@ -370,14 +487,14 @@ export function DashboardView({
                     type="text"
                     value={vaultBankName}
                     onChange={(e) => setVaultBankName(e.target.value)}
-                    placeholder="Bank name (e.g., HDFC Bank, SBI, GPay)"
+                    placeholder="Bank name (e.g., HDFC Bank, SBI)"
                     className="rounded-xl bg-surface border border-border px-3 py-1.5 text-xs text-ink focus:outline-none focus:border-accent"
                   />
                   <input
                     type="text"
                     value={vaultName}
                     onChange={(e) => setVaultName(e.target.value)}
-                    placeholder="Vault label (e.g., Primary Bank, Salary)"
+                    placeholder="Vault label (e.g., Primary Bank)"
                     className="rounded-xl bg-surface border border-border px-3 py-1.5 text-xs text-ink focus:outline-none focus:border-accent"
                   />
                 </div>
@@ -385,7 +502,9 @@ export function DashboardView({
                 <div className="grid grid-cols-3 gap-2">
                   <select
                     value={vaultType}
-                    onChange={(e) => setVaultType(e.target.value as AccountType)}
+                    onChange={(e) =>
+                      setVaultType(e.target.value as AccountType)
+                    }
                     className="rounded-xl bg-surface border border-border px-2.5 py-1.5 text-xs text-ink focus:outline-none"
                   >
                     <option value="bank">Bank</option>
@@ -399,7 +518,7 @@ export function DashboardView({
                     maxLength={8}
                     value={vaultLastFour}
                     onChange={(e) => setVaultLastFour(e.target.value)}
-                    placeholder="Last 4 (e.g. 2719)"
+                    placeholder="Last 4"
                     className="rounded-xl bg-surface border border-border px-3 py-1.5 text-xs text-ink focus:outline-none focus:border-accent"
                   />
                   <input
@@ -424,208 +543,274 @@ export function DashboardView({
                     type="submit"
                     className="px-4 py-1.5 rounded-full bg-accent text-white text-xs font-semibold shrink-0"
                   >
-                    {vaultPanelMode === "edit" ? "Update" : "Add Vault"}
+                    {vaultPanelMode === "edit" ? "Save" : "Add Vault"}
                   </button>
                 </div>
               </form>
-            )}
-
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={() => onOpenEntry("transaction", "income")}
-                className="py-2.5 px-4 rounded-full bg-ink text-white text-xs font-semibold hover:opacity-90 transition flex items-center justify-center gap-1.5 shadow-soft"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Income
-              </button>
-              <button
-                type="button"
-                onClick={() => onOpenEntry("transaction", "expense")}
-                className="py-2.5 px-4 rounded-full bg-accent-pale text-accent border border-accent/20 text-xs font-semibold hover:bg-accent hover:text-white transition flex items-center justify-center gap-1.5"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Expense
-              </button>
             </div>
-          </div>
-
-          <div className="flex items-center justify-between pt-3.5 border-t border-border/70 gap-2">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs text-ink-muted">Monthly goal:</span>
-              {editingGoal ? (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    updatePreferences({
-                      monthlySavingsGoal: Math.max(0, Number(goalDraft) || 0),
-                    });
-                    setEditingGoal(false);
-                  }}
-                  className="flex items-center gap-1.5"
-                >
-                  <input
-                    type="number"
-                    min="0"
-                    step="1"
-                    autoFocus
-                    value={goalDraft}
-                    onChange={(e) => setGoalDraft(e.target.value)}
-                    className="w-28 rounded-full bg-subtle border border-accent px-2.5 py-0.5 text-xs font-semibold text-ink focus:outline-none"
-                  />
-                  <button
-                    type="submit"
-                    className="px-2.5 py-0.5 rounded-full bg-ink text-white text-[10px] font-medium"
-                  >
-                    Save
-                  </button>
-                </form>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setGoalDraft(String(state.preferences.monthlySavingsGoal));
-                    setEditingGoal(true);
-                  }}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-ink hover:text-accent transition tabular-nums"
-                  title="Edit monthly saving goal"
-                >
-                  <span>
-                    {formatMoney(
-                      state.preferences.monthlySavingsGoal,
-                      metrics.targetCurrency
-                    )}
-                  </span>
-                  <Pencil className="w-3 h-3 text-ink-muted" />
-                </button>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => onNavigate("transactions")}
-              className="text-xs font-semibold text-accent hover:underline transition shrink-0"
-            >
-              Full ledger →
-            </button>
-          </div>
+          )}
         </div>
 
-        {/* Card 2: Total Income & Total Expenses Stack */}
-        <div className="xl:col-span-5 flex flex-col gap-3">
-          {(
-            [
-              {
-                key: "income",
-                label: "Total income",
-                flowType: "income" as const,
-                timeframe: incomeTimeframe,
-                setTimeframe: setIncomeTimeframe,
-                month: incomeMonth,
-                setMonth: setIncomeMonth,
-                amount: displayedTotalIncome,
-                currency: incomeMetrics.targetCurrency,
-                iconBg: "bg-accent-pale text-accent",
-                Icon: ArrowDownLeft,
-                actionLabel: "+ Add",
-                onAction: () => onOpenEntry("transaction", "income"),
-              },
-              {
-                key: "expense",
-                label: "Total expenses",
-                flowType: "expense" as const,
-                timeframe: expenseTimeframe,
-                setTimeframe: setExpenseTimeframe,
-                month: expenseMonth,
-                setMonth: setExpenseMonth,
-                amount: displayedTotalExpense,
-                currency: expenseMetrics.targetCurrency,
-                iconBg: "bg-subtle border border-border text-ink",
-                Icon: ArrowUpRight,
-                actionLabel: "Chart mode →",
-                onAction: () => onNavigate("analytics"),
-              },
-            ] as const
-          ).map((card) => (
+        {/* Cards 2 & 3: Compact Income & Expense Cards (Click to Expand & Add Details) */}
+        {(
+          [
+            {
+              key: "income" as const,
+              label: "Income",
+              timeframe: incomeTimeframe,
+              setTimeframe: setIncomeTimeframe,
+              month: incomeMonth,
+              setMonth: setIncomeMonth,
+              amount: displayedTotalIncome,
+              otherAmount: displayedTotalExpense,
+              currency: incomeMetrics.targetCurrency,
+              iconBg: "bg-accent-pale text-accent",
+              barColor: "bg-accent",
+              Icon: ArrowDownLeft,
+            },
+            {
+              key: "expense" as const,
+              label: "Expenses",
+              timeframe: expenseTimeframe,
+              setTimeframe: setExpenseTimeframe,
+              month: expenseMonth,
+              setMonth: setExpenseMonth,
+              amount: displayedTotalExpense,
+              otherAmount: displayedTotalIncome,
+              currency: expenseMetrics.targetCurrency,
+              iconBg: "bg-subtle border border-border text-ink",
+              barColor: "bg-ink",
+              Icon: ArrowUpRight,
+            },
+          ] as const
+        ).map((card) => {
+          const isOpen = expandedCard === card.key;
+          const cardCategories = state.categories.filter(
+            (c) => c.flowType === card.key
+          );
+          const flowMax = Math.max(1, card.amount + card.otherAmount);
+          const ratioPct =
+            card.amount > 0
+              ? Math.max(12, Math.round((card.amount / flowMax) * 100))
+              : 14;
+          return (
             <div
               key={card.key}
-              className="bg-surface rounded-bento border border-border shadow-card p-5 flex-1 flex flex-col justify-between gap-4"
+              className={`bg-surface rounded-2xl border shadow-card p-4 transition-all ${
+                isOpen
+                  ? "border-accent ring-2 ring-accent-pale"
+                  : "border-border hover:border-accent/60"
+              }`}
             >
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div className="flex items-center gap-2.5">
-                  <span
-                    className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${card.iconBg}`}
-                  >
-                    <card.Icon className="w-4 h-4" />
-                  </span>
-                  <span className="text-xs font-semibold text-ink">
-                    {card.label}
-                  </span>
-                </div>
-
-                <div className="flex items-center bg-subtle border border-border rounded-full p-0.5">
-                  {card.timeframe === "monthly" && (
-                    <div className="relative">
-                      <select
-                        value={card.month}
-                        onChange={(e) => card.setMonth(e.target.value)}
-                        aria-label={`Select ${card.key} month`}
-                        className="appearance-none bg-transparent pl-2.5 pr-5 py-1 text-[11px] font-medium text-ink focus:outline-none cursor-pointer"
-                      >
-                        {availableMonths.map((mk) => (
-                          <option key={mk} value={mk}>
-                            {formatMonthKey(mk, true)}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown className="w-3 h-3 text-ink-muted absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    </div>
-                  )}
-                  <div className="relative">
-                    <select
-                      value={card.timeframe}
-                      onChange={(e) =>
-                        card.setTimeframe(e.target.value as TimeframeFilter)
-                      }
-                      aria-label={`${card.key} timeframe`}
-                      className="appearance-none bg-surface border border-border rounded-full pl-2.5 pr-6 py-1 text-[11px] font-medium text-ink focus:outline-none cursor-pointer"
+              <button
+                type="button"
+                onClick={() => toggleCard(card.key)}
+                aria-expanded={isOpen}
+                className="w-full text-left flex flex-col justify-between gap-2.5 group"
+              >
+                <div className="flex items-center justify-between gap-2 w-full">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${card.iconBg}`}
                     >
-                      <option value="daily">Daily</option>
-                      <option value="weekly">Weekly</option>
-                      <option value="monthly">Monthly</option>
-                      <option value="yearly">Yearly</option>
-                      <option value="all">All Time</option>
-                    </select>
-                    <ChevronDown className="w-3 h-3 text-ink-muted absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <card.Icon className="w-3.5 h-3.5" />
+                    </span>
+                    <span className="text-xs font-semibold text-ink">
+                      {card.label}
+                    </span>
                   </div>
-                </div>
-              </div>
 
-              <div className="flex items-end justify-between gap-2">
-                <div>
-                  <p className="text-[11px] text-ink-muted">
-                    {card.timeframe === "monthly"
-                      ? formatMonthKey(card.month, false)
-                      : `${card.timeframe.charAt(0).toUpperCase()}${card.timeframe.slice(1)} view`}
-                  </p>
-                  <p className="text-2xl sm:text-[26px] font-bold tracking-tight text-ink tabular-nums mt-0.5">
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-semibold inline-flex items-center gap-1 shrink-0 transition ${
+                      isOpen
+                        ? "bg-ink text-white"
+                        : "bg-subtle border border-border text-ink-muted group-hover:border-accent group-hover:text-accent"
+                    }`}
+                  >
+                    <Plus
+                      className={`w-3 h-3 transition-transform ${
+                        isOpen ? "rotate-45" : ""
+                      }`}
+                    />
+                    <span>{isOpen ? "Close" : "Add"}</span>
+                  </span>
+                </div>
+
+                <div className="flex items-baseline justify-between gap-2 w-full">
+                  <p className="text-[26px] font-bold tracking-tight text-ink tabular-nums leading-none">
                     <span className="text-accent mr-0.5">
                       {card.currency === "INR" ? "₹" : ""}
                     </span>
-                    {formatMoney(card.amount, card.currency).replace(/^₹\s?/, "")}
+                    {formatMoney(card.amount, card.currency).replace(
+                      /^₹\s?/,
+                      ""
+                    )}
                   </p>
+                  <span className="text-[10px] text-ink-muted truncate">
+                    {card.timeframe === "monthly"
+                      ? formatMonthKey(card.month, true)
+                      : card.timeframe}
+                  </span>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={card.onAction}
-                  className="text-xs font-semibold text-accent hover:underline transition shrink-0"
-                >
-                  {card.actionLabel}
-                </button>
-              </div>
+                <div className="h-1 w-full rounded-full bg-subtle overflow-hidden">
+                  <div
+                    style={{ width: `${ratioPct}%` }}
+                    className={`h-full rounded-full ${card.barColor} transition-all duration-500`}
+                  />
+                </div>
+              </button>
+
+              {isOpen && (
+                <div className="mt-3.5 pt-3.5 border-t border-border/80 space-y-3">
+                  {/* Inline Quick Add Form */}
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const num = Number(quickAmount);
+                      if (!quickTitle.trim() || !Number.isFinite(num) || num <= 0)
+                        return;
+                      const acc = state.accounts.find(
+                        (a) => a.id === quickAccountId
+                      );
+                      addTransaction({
+                        accountId:
+                          quickAccountId || state.accounts[0]?.id || "",
+                        categoryName:
+                          quickCategory ||
+                          cardCategories[0]?.name ||
+                          "General",
+                        flowType: card.key,
+                        amount: num,
+                        currency: card.currency,
+                        title: quickTitle.trim(),
+                        bankName: acc?.bankName,
+                        occurredOn: quickDate || getLocalDateIso(),
+                      });
+                      setQuickTitle("");
+                      setQuickAmount("");
+                      setExpandedCard(null);
+                    }}
+                    className="space-y-2"
+                  >
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        required
+                        value={quickTitle}
+                        onChange={(e) => setQuickTitle(e.target.value)}
+                        placeholder={
+                          card.key === "income"
+                            ? "Title (e.g., Salary)"
+                            : "Title (e.g., Coffee)"
+                        }
+                        className="rounded-xl bg-subtle border border-border px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-accent"
+                      />
+                      <input
+                        type="number"
+                        required
+                        min="1"
+                        step="0.01"
+                        value={quickAmount}
+                        onChange={(e) => setQuickAmount(e.target.value)}
+                        placeholder="Amount (₹)"
+                        className="rounded-xl bg-subtle border border-border px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-accent"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <select
+                        value={quickCategory}
+                        onChange={(e) => setQuickCategory(e.target.value)}
+                        aria-label="Category"
+                        className="rounded-xl bg-subtle border border-border px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-accent"
+                      >
+                        {cardCategories.map((cat) => (
+                          <option key={cat.id} value={cat.name}>
+                            {cat.name}
+                          </option>
+                        ))}
+                      </select>
+                      <select
+                        value={quickAccountId}
+                        onChange={(e) => setQuickAccountId(e.target.value)}
+                        aria-label="Account"
+                        className="rounded-xl bg-subtle border border-border px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-accent"
+                      >
+                        {state.accounts.map((acc) => (
+                          <option key={acc.id} value={acc.id}>
+                            {acc.bankName || acc.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="date"
+                        value={quickDate}
+                        onChange={(e) => setQuickDate(e.target.value)}
+                        className="flex-1 rounded-xl bg-subtle border border-border px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-accent"
+                      />
+                      <button
+                        type="submit"
+                        className="px-3.5 py-1.5 rounded-full bg-accent text-white text-xs font-semibold hover:opacity-95 transition shrink-0"
+                      >
+                        Save {card.label === "Expenses" ? "Expense" : "Income"}
+                      </button>
+                    </div>
+                  </form>
+
+                  {/* Compact Period & Month Filter */}
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/60">
+                    <div className="flex items-center gap-1.5">
+                      {card.timeframe === "monthly" && (
+                        <select
+                          value={card.month}
+                          onChange={(e) => card.setMonth(e.target.value)}
+                          aria-label={`Select ${card.key} month`}
+                          className="bg-subtle border border-border rounded-full px-2.5 py-1 text-[11px] font-medium text-ink focus:outline-none cursor-pointer"
+                        >
+                          {availableMonths.map((mk) => (
+                            <option key={mk} value={mk}>
+                              {formatMonthKey(mk, true)}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                      <select
+                        value={card.timeframe}
+                        onChange={(e) =>
+                          card.setTimeframe(e.target.value as TimeframeFilter)
+                        }
+                        aria-label={`${card.key} timeframe`}
+                        className="bg-subtle border border-border rounded-full px-2.5 py-1 text-[11px] font-medium text-ink focus:outline-none cursor-pointer"
+                      >
+                        <option value="daily">Daily</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="monthly">Monthly</option>
+                        <option value="yearly">Yearly</option>
+                        <option value="all">All Time</option>
+                      </select>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        card.key === "expense"
+                          ? onNavigate("analytics")
+                          : onOpenEntry("transaction", "income")
+                      }
+                      className="text-[11px] font-semibold text-accent hover:underline shrink-0"
+                    >
+                      {card.key === "expense" ? "Chart mode →" : "Full form →"}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
-          ))}
-        </div>
+          );
+        })}
       </div>
 
       {/* Single Enclosed Period Flow Box: switch between Daily / Weekly / Monthly / Yearly */}
