@@ -353,19 +353,19 @@ export function AppShell() {
           </div>
         )}
 
-        {/* Unified Airy Hero Strip */}
-        <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7">
+        {/* Clean & Bold Hero Header */}
+        <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 mb-8">
           <div>
-            <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-ink">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
               Track every rupee clearly
             </h1>
-            <p className="text-xs sm:text-sm text-ink-muted mt-0.5">
+            <p className="text-sm text-ink-muted mt-1">
               Incomes, expenses, Bank FDs &amp; Gold in one flow
             </p>
           </div>
 
-          <div className="flex items-center gap-3 flex-wrap">
-            <div className="px-3 py-1.5 rounded-full neu-inset inline-flex items-center gap-2 text-xs text-ink-muted">
+          <div className="flex items-center gap-3.5 flex-wrap">
+            <div className="px-4 py-2 rounded-full neu-inset inline-flex items-center gap-2 text-xs text-ink-muted">
               <span className="font-bold text-ink">{dayNum}</span>
               <span>
                 {weekday}, {monthShort}
@@ -375,10 +375,10 @@ export function AppShell() {
             <button
               type="button"
               onClick={() => setActiveView("savings")}
-              className="px-3 py-1.5 rounded-full neu-pill hover:text-accent transition inline-flex items-center gap-1.5 text-xs tabular-nums"
+              className="px-4 py-2 rounded-full neu-pill hover:text-accent transition inline-flex items-center gap-2 text-xs tabular-nums"
               title="Open FD & Gold Market Terminal"
             >
-              <TrendingUp className="w-3.5 h-3.5 text-accent" />
+              <TrendingUp className="w-4 h-4 text-accent" />
               <span className="text-ink-muted">22K</span>
               <span className="font-bold text-ink">
                 ₹{state.preferences.goldRate22kPerGram.toLocaleString("en-IN")}/g
