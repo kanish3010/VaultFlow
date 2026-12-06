@@ -189,7 +189,7 @@ export function SavingsAssetsView({
         karat: 22 as const,
         label: "22K Sovereign",
         grade: "916",
-        dotClass: "bg-ink",
+        dotClass: "bg-accent-soft",
         grams: goldPortfolio.grams22k,
         rate: state.preferences.goldRate22kPerGram,
       },
@@ -241,11 +241,11 @@ export function SavingsAssetsView({
     <div className="space-y-5">
       {/* Row 1: FD Summary + Gold Investment Ratio + Live 24K/22K/18K Gold Rates */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-4 bg-surface rounded-bento border border-border shadow-card p-5 flex flex-col justify-between">
+        <div className="lg:col-span-4 neu-card rounded-bento p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="w-8 h-8 rounded-full bg-subtle border border-border flex items-center justify-center">
-                <Landmark className="w-4 h-4 text-ink" />
+              <span className="w-8 h-8 rounded-full neu-knob flex items-center justify-center">
+                <Landmark className="w-4 h-4 text-accent" />
               </span>
               <span className="text-sm font-semibold text-ink">
                 Bank Fixed Deposits
@@ -254,7 +254,7 @@ export function SavingsAssetsView({
             <button
               type="button"
               onClick={() => onOpenEntry("fd")}
-              className="px-3 py-1.5 rounded-full bg-ink text-white text-xs font-medium flex items-center gap-1"
+              className="px-3.5 py-1.5 rounded-full neu-blue text-xs font-semibold flex items-center gap-1"
             >
               <Plus className="w-3 h-3" />
               New FD
@@ -263,7 +263,7 @@ export function SavingsAssetsView({
 
           <div className="mt-4">
             <p className="text-xs text-ink-muted">Accrued Current Value</p>
-            <p className="text-2xl font-bold text-ink mt-0.5">
+            <p className="text-2xl font-bold text-ink mt-0.5 tabular-nums">
               {formatMoney(fdTotals.current, cur)}
             </p>
             <div className="flex items-center justify-between text-xs text-ink-muted mt-2 pt-2 border-t border-border/70">
@@ -275,10 +275,10 @@ export function SavingsAssetsView({
           </div>
         </div>
 
-        <div className="lg:col-span-4 bg-surface rounded-bento border border-border shadow-card p-5 flex flex-col justify-between">
+        <div className="lg:col-span-4 neu-card rounded-bento p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="w-8 h-8 rounded-full bg-accent-pale flex items-center justify-center">
+              <span className="w-8 h-8 rounded-full neu-knob flex items-center justify-center">
                 <Sparkles className="w-4 h-4 text-accent" />
               </span>
               <span className="text-sm font-semibold text-ink">
@@ -288,7 +288,7 @@ export function SavingsAssetsView({
             <button
               type="button"
               onClick={() => onOpenEntry("gold")}
-              className="px-3 py-1.5 rounded-full bg-accent text-white text-xs font-medium flex items-center gap-1"
+              className="px-3.5 py-1.5 rounded-full neu-blue text-xs font-semibold flex items-center gap-1"
             >
               <Plus className="w-3 h-3" />
               Buy Gold
@@ -300,14 +300,14 @@ export function SavingsAssetsView({
               <p className="text-xs text-ink-muted">
                 Weight: {goldPortfolio.totalGrams.toFixed(2)} g
               </p>
-              <span className="px-2.5 py-0.5 rounded-full bg-ink text-white text-[11px] font-semibold">
+              <span className="px-2.5 py-0.5 rounded-full neu-inset text-accent text-[11px] font-semibold">
                 Ratio{" "}
                 {goldPortfolio.investmentRatio > 0
                   ? `${goldPortfolio.investmentRatio.toFixed(2)}×`
                   : "—"}
               </span>
             </div>
-            <p className="text-2xl font-bold text-ink mt-0.5">
+            <p className="text-2xl font-bold text-ink mt-0.5 tabular-nums">
               {formatMoney(goldPortfolio.currentValue, "INR")}
             </p>
             <div className="flex items-center justify-between text-xs text-ink-muted mt-2 pt-2 border-t border-border/70">
@@ -322,7 +322,7 @@ export function SavingsAssetsView({
         </div>
 
         {/* Live 24K / 22K / 18K Tamil Nadu Gold Market Rate Card */}
-        <div className="lg:col-span-4 bg-surface rounded-bento border border-border shadow-card p-5 flex flex-col justify-between">
+        <div className="lg:col-span-4 neu-card rounded-bento p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-semibold text-ink">
@@ -336,7 +336,7 @@ export function SavingsAssetsView({
               type="button"
               disabled={goldFetching}
               onClick={() => refreshLiveGoldRates()}
-              className="px-3 py-1.5 rounded-full bg-ink text-white text-[11px] font-medium inline-flex items-center gap-1.5 disabled:opacity-60"
+              className="px-3 py-1.5 rounded-full neu-blue text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
             >
               <RefreshCw
                 className={`w-3 h-3 ${goldFetching ? "animate-spin" : ""}`}
@@ -354,7 +354,7 @@ export function SavingsAssetsView({
                 type="number"
                 value={state.preferences.goldRate24kPerGram}
                 onChange={(e) => handleManualRateChange(24, e.target.value)}
-                className="w-full rounded-2xl bg-subtle border border-border px-2.5 py-2 text-xs font-bold text-ink focus:outline-none focus:border-accent"
+                className="w-full rounded-2xl neu-inset px-2.5 py-2 text-xs font-bold text-ink focus:outline-none"
               />
             </div>
             <div>
@@ -365,7 +365,7 @@ export function SavingsAssetsView({
                 type="number"
                 value={state.preferences.goldRate22kPerGram}
                 onChange={(e) => handleManualRateChange(22, e.target.value)}
-                className="w-full rounded-2xl bg-subtle border border-border px-2.5 py-2 text-xs font-bold text-ink focus:outline-none focus:border-accent"
+                className="w-full rounded-2xl neu-inset px-2.5 py-2 text-xs font-bold text-ink focus:outline-none"
               />
             </div>
             <div>
@@ -376,7 +376,7 @@ export function SavingsAssetsView({
                 type="number"
                 value={state.preferences.goldRate18kPerGram}
                 onChange={(e) => handleManualRateChange(18, e.target.value)}
-                className="w-full rounded-2xl bg-subtle border border-border px-2.5 py-2 text-xs font-bold text-ink focus:outline-none focus:border-accent"
+                className="w-full rounded-2xl neu-inset px-2.5 py-2 text-xs font-bold text-ink focus:outline-none"
               />
             </div>
           </div>
@@ -390,7 +390,7 @@ export function SavingsAssetsView({
 
           <div className="space-y-2 mt-2.5 pt-2 border-t border-border/70">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="flex items-center gap-1 bg-subtle p-0.5 rounded-full border border-border">
+              <div className="flex items-center gap-1 neu-inset p-1 rounded-full">
                 <button
                   type="button"
                   onClick={() =>
@@ -401,7 +401,7 @@ export function SavingsAssetsView({
                   }
                   className={`px-2.5 py-1 rounded-full text-[10px] font-medium transition ${
                     sourceMode === "tn_market"
-                      ? "bg-accent text-white"
+                      ? "neu-blue"
                       : "text-ink-muted hover:text-ink"
                   }`}
                 >
@@ -414,7 +414,7 @@ export function SavingsAssetsView({
                   }
                   className={`px-2.5 py-1 rounded-full text-[10px] font-medium transition ${
                     sourceMode === "spot"
-                      ? "bg-ink text-white"
+                      ? "neu-blue"
                       : "text-ink-muted hover:text-ink"
                   }`}
                 >
@@ -425,7 +425,7 @@ export function SavingsAssetsView({
                   onClick={() => updatePreferences({ goldRateSourceMode: "custom_api" })}
                   className={`px-2.5 py-1 rounded-full text-[10px] font-medium transition ${
                     sourceMode === "custom_api"
-                      ? "bg-ink text-white"
+                      ? "neu-blue"
                       : "text-ink-muted hover:text-ink"
                   }`}
                 >
@@ -446,7 +446,7 @@ export function SavingsAssetsView({
                       const next = Number(e.target.value) || 0;
                       updatePreferences({ goldDutyPremiumPercent: next });
                     }}
-                    className="w-12 rounded-full bg-subtle border border-border px-2 py-0.5 text-[10px] font-semibold text-ink text-center focus:outline-none focus:border-accent"
+                    className="w-12 rounded-full neu-inset px-2 py-0.5 text-[10px] font-semibold text-ink text-center focus:outline-none"
                   />
                 </div>
               )}
@@ -461,7 +461,7 @@ export function SavingsAssetsView({
                     updatePreferences({ goldCustomApiUrl: e.target.value })
                   }
                   placeholder="TN Edge Function URL (optional)"
-                  className="rounded-xl bg-subtle border border-border px-2.5 py-1.5 text-[11px] text-ink focus:outline-none focus:border-accent"
+                  className="rounded-xl neu-inset px-2.5 py-1.5 text-[11px] text-ink focus:outline-none"
                 />
                 <input
                   type="password"
@@ -470,7 +470,7 @@ export function SavingsAssetsView({
                     updatePreferences({ goldApiKey: e.target.value })
                   }
                   placeholder="GoldAPI.io / Bearer key"
-                  className="rounded-xl bg-subtle border border-border px-2.5 py-1.5 text-[11px] text-ink focus:outline-none focus:border-accent"
+                  className="rounded-xl neu-inset px-2.5 py-1.5 text-[11px] text-ink focus:outline-none"
                 />
               </div>
             )}
@@ -501,7 +501,7 @@ export function SavingsAssetsView({
       {/* Row 2: Gold Intelligence Studio (Precision Position + Market Terminal) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Left: Gold Position Gauge, Karat Composition & What-If Simulator */}
-        <div className="lg:col-span-5 bg-surface rounded-bento border border-border shadow-card p-5 flex flex-col justify-between gap-4">
+        <div className="lg:col-span-5 neu-card rounded-bento p-5 flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h3 className="text-sm font-semibold text-ink">Gold Position</h3>
@@ -510,7 +510,7 @@ export function SavingsAssetsView({
               </p>
             </div>
             <div
-              className="flex items-center gap-0.5 bg-subtle p-0.5 rounded-full border border-border"
+              className="flex items-center gap-0.5 neu-inset p-1 rounded-full"
               role="tablist"
               aria-label="Pricing unit"
             >
@@ -521,7 +521,7 @@ export function SavingsAssetsView({
                 onClick={() => setUnitMode("gram")}
                 className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition ${
                   unitMode === "gram"
-                    ? "bg-ink text-white shadow-sm"
+                    ? "neu-blue"
                     : "text-ink-muted hover:text-ink"
                 }`}
               >
@@ -534,7 +534,7 @@ export function SavingsAssetsView({
                 onClick={() => setUnitMode("pavan")}
                 className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition ${
                   unitMode === "pavan"
-                    ? "bg-ink text-white shadow-sm"
+                    ? "neu-blue"
                     : "text-ink-muted hover:text-ink"
                 }`}
               >
@@ -633,10 +633,10 @@ export function SavingsAssetsView({
                   ) : null
                 )
               ) : (
-                <div className="w-full h-full flex gap-0.5 opacity-45">
+                <div className="w-full h-full flex gap-0.5 opacity-60">
                   <div className="flex-1 bg-accent" />
-                  <div className="flex-1 bg-ink" />
                   <div className="flex-1 bg-accent-soft" />
+                  <div className="flex-1 bg-accent-tint" />
                 </div>
               )}
             </div>
@@ -783,7 +783,7 @@ export function SavingsAssetsView({
         </div>
 
         {/* Right: Market Rate Terminal & Hybrid Capsule Chart */}
-        <div className="lg:col-span-7 bg-surface rounded-bento border border-border shadow-card p-5 flex flex-col justify-between gap-4">
+        <div className="lg:col-span-7 neu-card rounded-bento p-5 flex flex-col justify-between gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <span className="w-2.5 h-2.5 rounded-full bg-accent animate-pulse shrink-0" />
@@ -799,7 +799,7 @@ export function SavingsAssetsView({
 
             <div className="flex items-center gap-2 flex-wrap">
               <div
-                className="flex items-center gap-0.5 bg-subtle p-0.5 rounded-full border border-border"
+                className="flex items-center gap-0.5 neu-inset p-1 rounded-full"
                 role="tablist"
                 aria-label="Select karat trend"
               >
@@ -812,7 +812,7 @@ export function SavingsAssetsView({
                     onClick={() => setSelectedPulseKarat(k)}
                     className={`px-3 py-1 rounded-full text-[11px] font-semibold transition ${
                       selectedPulseKarat === k
-                        ? "bg-ink text-white shadow-sm"
+                        ? "neu-blue"
                         : "text-ink-muted hover:text-ink"
                     }`}
                   >
@@ -830,7 +830,7 @@ export function SavingsAssetsView({
                   })
                 }
                 disabled={goldFetching}
-                className="px-3 py-1 rounded-full bg-subtle border border-border text-[11px] font-semibold text-ink hover:border-accent transition inline-flex items-center gap-1.5 disabled:opacity-60"
+                className="px-3 py-1.5 rounded-full neu-pill text-[11px] font-semibold text-ink hover:text-accent transition inline-flex items-center gap-1.5 disabled:opacity-60"
                 title="Sync live market snapshot"
               >
                 <RefreshCw
@@ -958,7 +958,7 @@ export function SavingsAssetsView({
       </div>
 
       {/* Bank Fixed Deposits Ledger */}
-      <div className="bg-surface rounded-bento border border-border shadow-card p-5">
+      <div className="neu-card rounded-bento p-5">
         <div className="flex items-center justify-between mb-4">
           <div>
             <h3 className="text-base font-semibold text-ink">
@@ -1046,10 +1046,10 @@ export function SavingsAssetsView({
                           : fd.status}
                       </span>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-border overflow-hidden">
+                    <div className="w-full h-2.5 rounded-full neu-inset overflow-hidden p-0.5">
                       <div
                         style={{ width: `${val.progressPercent}%` }}
-                        className="h-full bg-accent rounded-full transition-all"
+                        className="h-full bg-gradient-to-r from-[#4285F4] to-[#1A73E8] rounded-full transition-all"
                       />
                     </div>
                   </div>
@@ -1082,7 +1082,7 @@ export function SavingsAssetsView({
       </div>
 
       {/* Gold Purchase History */}
-      <div className="bg-surface rounded-bento border border-border shadow-card p-5">
+      <div className="neu-card rounded-bento p-5">
         <div className="mb-4">
           <h3 className="text-base font-semibold text-ink">
             Gold Purchase History

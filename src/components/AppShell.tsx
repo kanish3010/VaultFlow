@@ -171,7 +171,7 @@ export function AppShell() {
               </button>
 
               {accountMenuOpen && (
-                <div className="absolute right-0 mt-2 w-72 bg-surface rounded-bento border border-border shadow-soft p-3 z-50 space-y-2">
+                <div className="absolute right-0 mt-2 w-72 neu-card rounded-bento p-3 z-50 space-y-2">
                   <div className="flex items-center justify-between px-1 pb-1.5 border-b border-border/70">
                     <span className="text-[11px] font-semibold text-ink">
                       Connected Accounts ({profiles.length})
@@ -245,9 +245,9 @@ export function AppShell() {
                           setActiveView("cloud");
                         }
                       }}
-                      className="w-full py-2 px-3 rounded-full bg-ink text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition"
+                      className="w-full py-2 px-3 rounded-full neu-blue text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:opacity-95 transition"
                     >
-                      <span className="w-4 h-4 rounded-full bg-white text-ink text-[10px] font-bold flex items-center justify-center">
+                      <span className="w-4 h-4 rounded-full bg-white text-accent text-[10px] font-bold flex items-center justify-center">
                         G
                       </span>
                       Add Google Account
@@ -258,7 +258,7 @@ export function AppShell() {
                         setAccountMenuOpen(false);
                         setActiveView("cloud");
                       }}
-                      className="w-full py-1.5 px-3 rounded-full bg-subtle border border-border text-ink text-[11px] font-medium inline-flex items-center justify-center gap-1.5 hover:border-ink/40 transition"
+                      className="w-full py-1.5 px-3 rounded-full neu-pill text-ink text-[11px] font-medium inline-flex items-center justify-center gap-1.5 hover:text-accent transition"
                     >
                       <UserPlus className="w-3 h-3" />
                       Add / Switch User Vault
@@ -308,7 +308,7 @@ export function AppShell() {
 
         {/* Optional expandable quick-nav pill drawer */}
         {mobileMenuOpen && (
-          <div className="mb-5 bg-surface rounded-bento border border-border shadow-card p-3 flex flex-wrap gap-2">
+          <div className="mb-5 neu-card rounded-bento p-3 flex flex-wrap gap-2">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = activeView === item.id;
@@ -435,7 +435,7 @@ export function AppShell() {
           {/* Active View Canvas */}
           <main className="flex-1 min-w-0">
             {!hydrated ? (
-              <div className="bg-surface rounded-bento border border-border p-10 text-center text-xs text-ink-muted">
+              <div className="neu-card rounded-bento p-10 text-center text-xs text-ink-muted">
                 Loading your financial vault...
               </div>
             ) : activeView === "dashboard" ? (

@@ -742,7 +742,7 @@ export function DashboardView({
 
       {/* Single Enclosed Period Flow Box: switch between Daily / Weekly / Monthly / Yearly */}
       {activePeriodSummary && (
-        <div className="bg-surface rounded-bento border border-border shadow-card p-5">
+        <div className="neu-card rounded-bento p-5">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-2.5">
               <h3 className="text-sm font-semibold text-ink">
@@ -851,7 +851,7 @@ export function DashboardView({
       {/* Row 2 Bento Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Concentric Nested Circles Card (mirrors "Annual profits") */}
-        <div className="lg:col-span-4 bg-surface rounded-bento border border-border shadow-card p-5 flex flex-col justify-between">
+        <div className="lg:col-span-4 neu-card rounded-bento p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2 mb-2">
             <h3 className="text-sm font-semibold text-ink">
               {circleMode === "wealth" ? "Wealth layers" : "Top expenses"}
@@ -889,7 +889,7 @@ export function DashboardView({
         </div>
 
         {/* Activity Manager */}
-        <div className="lg:col-span-8 bg-surface rounded-bento border border-border shadow-card p-5 flex flex-col justify-between gap-4">
+        <div className="lg:col-span-8 neu-card rounded-bento p-5 flex flex-col justify-between gap-4">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-semibold text-ink">Activity manager</h3>
@@ -950,7 +950,7 @@ export function DashboardView({
                     <button
                       type="button"
                       onClick={() => onOpenEntry("transaction", "expense")}
-                      className="px-3.5 py-1.5 rounded-full bg-ink text-white text-[11px] font-medium inline-flex items-center gap-1"
+                      className="px-4 py-2 rounded-full neu-blue text-[11px] font-semibold inline-flex items-center gap-1"
                     >
                       <Plus className="w-3 h-3" />
                       Add Transaction
@@ -971,10 +971,10 @@ export function DashboardView({
                         <div
                           className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
                             tx.flowType === "income"
-                              ? "bg-accent-pale text-accent"
+                              ? "neu-knob text-accent"
                               : tx.flowType === "saving"
-                              ? "bg-ink text-white"
-                              : "bg-surface border border-border text-ink"
+                              ? "neu-blue"
+                              : "neu-knob text-ink-muted"
                           }`}
                         >
                           {tx.flowType === "income" ? (

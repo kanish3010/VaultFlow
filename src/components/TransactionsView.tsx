@@ -85,10 +85,10 @@ function TransactionRow({
         <div
           className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
             tx.flowType === "income"
-              ? "bg-accent-pale text-accent"
+              ? "neu-knob text-accent"
               : tx.flowType === "saving"
-              ? "bg-ink text-white"
-              : "bg-subtle border border-border text-ink"
+              ? "neu-blue"
+              : "neu-knob text-ink-muted"
           }`}
         >
           {tx.flowType === "income" ? (
@@ -306,14 +306,14 @@ export function TransactionsView({
   return (
     <div className="space-y-6">
       {/* Unified, Breathable Summary Header */}
-      <div className="bg-surface rounded-bento border border-border shadow-card p-6 space-y-6">
+      <div className="neu-card rounded-bento p-6 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2.5">
               <h2 className="text-lg font-semibold text-ink tracking-tight">
                 Money Ledger
               </h2>
-              <span className="px-2.5 py-0.5 rounded-full bg-subtle border border-border text-[11px] font-medium text-ink-muted">
+              <span className="px-2.5 py-0.5 rounded-full neu-inset text-[11px] font-medium text-ink-muted">
                 {filtered.length} {filtered.length === 1 ? "entry" : "entries"}
               </span>
             </div>
@@ -322,11 +322,11 @@ export function TransactionsView({
             </p>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-2.5 flex-wrap">
             <button
               type="button"
               onClick={() => onOpenEntry("transaction", "income")}
-              className="px-4 py-2 rounded-full bg-ink text-white text-xs font-semibold inline-flex items-center gap-1.5 hover:opacity-90 transition"
+              className="px-4 py-2 rounded-full neu-pill text-accent text-xs font-semibold inline-flex items-center gap-1.5 hover:ring-1 hover:ring-accent/40 transition"
             >
               <Plus className="w-3.5 h-3.5" />
               Income
@@ -334,7 +334,7 @@ export function TransactionsView({
             <button
               type="button"
               onClick={() => onOpenEntry("transaction", "expense")}
-              className="px-4 py-2 rounded-full bg-accent text-white text-xs font-semibold inline-flex items-center gap-1.5 hover:opacity-95 transition"
+              className="px-4 py-2 rounded-full neu-blue text-xs font-semibold inline-flex items-center gap-1.5 hover:opacity-95 transition"
             >
               <Plus className="w-3.5 h-3.5" />
               Expense
@@ -342,10 +342,10 @@ export function TransactionsView({
             <button
               type="button"
               onClick={() => setShowCategories((v) => !v)}
-              className={`px-3.5 py-2 rounded-full border text-xs font-medium inline-flex items-center gap-1.5 transition ${
+              className={`px-3.5 py-2 rounded-full text-xs font-medium inline-flex items-center gap-1.5 transition ${
                 showCategories
-                  ? "bg-ink text-white border-ink"
-                  : "bg-subtle border-border text-ink hover:border-ink/40"
+                  ? "neu-blue"
+                  : "neu-pill text-ink hover:text-accent"
               }`}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -354,7 +354,7 @@ export function TransactionsView({
             <button
               type="button"
               onClick={() => exportTransactionsToCsv(filtered)}
-              className="w-9 h-9 rounded-full bg-subtle border border-border text-ink flex items-center justify-center hover:border-ink/40 transition"
+              className="w-9 h-9 rounded-full neu-knob text-ink flex items-center justify-center hover:text-accent transition"
               title="Export filtered CSV"
               aria-label="Export CSV"
             >
@@ -394,7 +394,7 @@ export function TransactionsView({
 
       {/* Collapsible Category & Details Drawer */}
       {showCategories && (
-        <div className="bg-surface rounded-bento border border-border shadow-card p-6 space-y-5">
+        <div className="neu-card rounded-bento p-6 space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h3 className="text-sm font-semibold text-ink">
@@ -414,26 +414,26 @@ export function TransactionsView({
                 value={newCatName}
                 onChange={(e) => setNewCatName(e.target.value)}
                 placeholder="Category name..."
-                className="rounded-full bg-subtle border border-border px-3.5 py-1.5 text-xs text-ink focus:outline-none focus:border-accent"
+                className="rounded-full neu-inset px-3.5 py-1.5 text-xs text-ink focus:outline-none"
               />
               <input
                 type="text"
                 value={newCatBank}
                 onChange={(e) => setNewCatBank(e.target.value)}
                 placeholder="Bank / provider (optional)"
-                className="rounded-full bg-subtle border border-border px-3.5 py-1.5 text-xs text-ink focus:outline-none focus:border-accent"
+                className="rounded-full neu-inset px-3.5 py-1.5 text-xs text-ink focus:outline-none"
               />
               <input
                 type="text"
                 value={newCatDetails}
                 onChange={(e) => setNewCatDetails(e.target.value)}
                 placeholder="Details (optional)"
-                className="rounded-full bg-subtle border border-border px-3.5 py-1.5 text-xs text-ink focus:outline-none focus:border-accent"
+                className="rounded-full neu-inset px-3.5 py-1.5 text-xs text-ink focus:outline-none"
               />
               <select
                 value={newCatFlow}
                 onChange={(e) => setNewCatFlow(e.target.value as FlowType)}
-                className="rounded-full bg-subtle border border-border px-3 py-1.5 text-xs text-ink focus:outline-none"
+                className="rounded-full neu-inset px-3 py-1.5 text-xs text-ink focus:outline-none"
               >
                 <option value="expense">Expense</option>
                 <option value="income">Income</option>
@@ -441,7 +441,7 @@ export function TransactionsView({
               </select>
               <button
                 type="submit"
-                className="px-4 py-1.5 rounded-full bg-ink text-white text-xs font-medium"
+                className="px-4 py-1.5 rounded-full neu-blue text-xs font-medium"
               >
                 Add Category
               </button>
@@ -457,7 +457,7 @@ export function TransactionsView({
               return (
                 <div
                   key={cat.id}
-                  className="rounded-2xl bg-subtle/70 border border-border p-3.5 space-y-2.5"
+                  className="rounded-2xl neu-pill p-3.5 space-y-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -470,8 +470,8 @@ export function TransactionsView({
                             cat.flowType === "income"
                               ? "bg-accent-pale text-accent"
                               : cat.flowType === "saving"
-                              ? "bg-ink text-white"
-                              : "bg-surface border border-border text-ink-muted"
+                              ? "neu-blue"
+                              : "neu-inset text-ink-muted"
                           }`}
                         >
                           {cat.flowType}
@@ -493,10 +493,10 @@ export function TransactionsView({
                         onClick={() =>
                           setExpandedCatId(isExpanded ? null : cat.id)
                         }
-                        className={`px-2.5 py-1 rounded-full text-[10px] font-medium border transition ${
+                        className={`px-2.5 py-1 rounded-full text-[10px] font-medium transition ${
                           isExpanded
-                            ? "bg-ink text-white border-ink"
-                            : "bg-surface border-border text-ink hover:border-accent"
+                            ? "neu-blue"
+                            : "neu-knob text-ink hover:text-accent"
                         }`}
                       >
                         {isExpanded ? "Done" : "+ Details"}
@@ -593,13 +593,13 @@ export function TransactionsView({
             value={localSearch}
             onChange={(e) => setLocalSearch(e.target.value)}
             placeholder="Search entries, categories, or notes..."
-            className="w-full rounded-full bg-surface border border-border shadow-card pl-10 pr-4 py-2.5 text-xs text-ink placeholder:text-ink-faint focus:outline-none focus:border-accent"
+            className="w-full rounded-full neu-inset pl-10 pr-4 py-2.5 text-xs text-ink placeholder:text-ink-faint focus:outline-none"
           />
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           {/* Flow Pills */}
-          <div className="flex items-center gap-1 bg-surface p-1 rounded-full border border-border shadow-card">
+          <div className="flex items-center gap-1 neu-inset p-1 rounded-full">
             {(["all", "income", "expense", "saving"] as const).map((f) => (
               <button
                 key={f}
@@ -607,7 +607,7 @@ export function TransactionsView({
                 onClick={() => setFlowFilter(f)}
                 className={`px-3 py-1 rounded-full text-xs font-medium capitalize transition ${
                   flowFilter === f
-                    ? "bg-ink text-white"
+                    ? "neu-blue"
                     : "text-ink-muted hover:text-ink"
                 }`}
               >
@@ -625,7 +625,7 @@ export function TransactionsView({
                 setMonthFilter("all");
               }}
               aria-label="Filter by period"
-              className="appearance-none rounded-full bg-surface border border-border shadow-card pl-3.5 pr-8 py-2 text-xs font-medium text-ink focus:outline-none cursor-pointer"
+              className="appearance-none rounded-full neu-pill pl-3.5 pr-8 py-2 text-xs font-medium text-ink focus:outline-none cursor-pointer"
             >
               <option value="all">All Dates</option>
               <option value="daily">Today</option>
@@ -645,7 +645,7 @@ export function TransactionsView({
                 if (e.target.value !== "all") setTimeframeFilter("all");
               }}
               aria-label="Filter by specific month"
-              className="appearance-none rounded-full bg-surface border border-border shadow-card pl-3.5 pr-8 py-2 text-xs font-medium text-ink focus:outline-none cursor-pointer"
+              className="appearance-none rounded-full neu-pill pl-3.5 pr-8 py-2 text-xs font-medium text-ink focus:outline-none cursor-pointer"
             >
               <option value="all">All Months</option>
               {availableMonths.map((mk) => (
@@ -663,7 +663,7 @@ export function TransactionsView({
               value={groupMode}
               onChange={(e) => setGroupMode(e.target.value as GroupMode)}
               aria-label="Group transactions by period"
-              className="appearance-none rounded-full bg-surface border border-border shadow-card pl-3.5 pr-8 py-2 text-xs font-medium text-ink focus:outline-none cursor-pointer"
+              className="appearance-none rounded-full neu-pill pl-3.5 pr-8 py-2 text-xs font-medium text-ink focus:outline-none cursor-pointer"
             >
               <option value="daily">Group: Day</option>
               <option value="weekly">Group: Week</option>
@@ -680,7 +680,7 @@ export function TransactionsView({
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
               aria-label="Filter by category"
-              className="appearance-none rounded-full bg-surface border border-border shadow-card pl-3.5 pr-8 py-2 text-xs font-medium text-ink focus:outline-none cursor-pointer"
+              className="appearance-none rounded-full neu-pill pl-3.5 pr-8 py-2 text-xs font-medium text-ink focus:outline-none cursor-pointer"
             >
               <option value="all">All Categories</option>
               {state.categories.map((c) => (
@@ -696,17 +696,17 @@ export function TransactionsView({
 
       {/* Airy Timeline Stream */}
       {filtered.length === 0 ? (
-        <div className="bg-surface rounded-bento border border-border shadow-card py-16 px-6 text-center space-y-3">
+        <div className="neu-card rounded-bento py-16 px-6 text-center space-y-3">
           <p className="text-sm font-semibold text-ink">Your ledger is clear</p>
           <p className="text-xs text-ink-muted max-w-xs mx-auto">
             No transactions match the current filters. Record your next income or
             expense to start your clean timeline.
           </p>
-          <div className="flex items-center justify-center gap-2 pt-2">
+          <div className="flex items-center justify-center gap-2.5 pt-2">
             <button
               type="button"
               onClick={() => onOpenEntry("transaction", "income")}
-              className="px-4 py-2 rounded-full bg-ink text-white text-xs font-semibold inline-flex items-center gap-1.5"
+              className="px-4 py-2 rounded-full neu-pill text-accent text-xs font-semibold inline-flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" />
               Add Income
@@ -714,7 +714,7 @@ export function TransactionsView({
             <button
               type="button"
               onClick={() => onOpenEntry("transaction", "expense")}
-              className="px-4 py-2 rounded-full bg-accent text-white text-xs font-semibold inline-flex items-center gap-1.5"
+              className="px-4 py-2 rounded-full neu-blue text-xs font-semibold inline-flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" />
               Add Expense
@@ -750,8 +750,8 @@ export function TransactionsView({
                 </div>
               </div>
 
-              {/* Clean Floating White Card for the Group */}
-              <div className="bg-surface rounded-bento border border-border shadow-card divide-y divide-border/60 p-1.5">
+              {/* Clean Floating Card for the Group */}
+              <div className="neu-card rounded-bento divide-y divide-border/60 p-1.5">
                 {group.items.map((tx) => (
                   <TransactionRow
                     key={tx.id}
@@ -769,7 +769,7 @@ export function TransactionsView({
           ))}
         </div>
       ) : (
-        <div className="bg-surface rounded-bento border border-border shadow-card divide-y divide-border/60 p-1.5">
+        <div className="neu-card rounded-bento divide-y divide-border/60 p-1.5">
           {filtered.map((tx) => (
             <TransactionRow
               key={tx.id}

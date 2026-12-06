@@ -314,7 +314,7 @@ export function QuickEntryModal({
       aria-modal="true"
       aria-label={isEditing ? "Edit entry" : "Record money flow"}
     >
-      <div className="bg-surface w-full sm:max-w-lg rounded-t-3xl sm:rounded-bento border border-border shadow-soft p-5 sm:p-6 max-h-[92vh] overflow-y-auto">
+      <div className="neu-card w-full sm:max-w-lg rounded-t-3xl sm:rounded-bento p-5 sm:p-6 max-h-[92vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="text-lg font-semibold text-ink">
@@ -335,7 +335,7 @@ export function QuickEntryModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-subtle border border-border flex items-center justify-center text-ink hover:bg-border/60 transition"
+            className="w-9 h-9 rounded-full neu-knob flex items-center justify-center text-ink hover:text-accent transition"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -344,7 +344,7 @@ export function QuickEntryModal({
 
         {/* Mode Switcher (only shown when creating a new record) */}
         {!isEditing && (
-          <div className="grid grid-cols-3 gap-1.5 bg-subtle p-1 rounded-full border border-border mb-5">
+          <div className="grid grid-cols-3 gap-1.5 neu-inset p-1 rounded-full mb-5">
             {(
               [
                 { id: "transaction", label: "Transaction" },
@@ -358,7 +358,7 @@ export function QuickEntryModal({
                 onClick={() => setMode(tab.id)}
                 className={`py-2 px-3 rounded-full text-xs font-medium transition ${
                   mode === tab.id
-                    ? "bg-ink text-white shadow-sm"
+                    ? "neu-blue"
                     : "text-ink-muted hover:text-ink"
                 }`}
               >
@@ -376,10 +376,10 @@ export function QuickEntryModal({
                   key={ft}
                   type="button"
                   onClick={() => setFlowType(ft)}
-                  className={`py-2 rounded-full text-xs font-medium capitalize border transition ${
+                  className={`py-2 rounded-full text-xs font-medium capitalize transition ${
                     flowType === ft
-                      ? "bg-accent text-white border-accent"
-                      : "bg-surface text-ink-muted border-border hover:text-ink"
+                      ? "neu-blue"
+                      : "neu-pill text-ink-muted hover:text-ink"
                   }`}
                 >
                   {ft}
@@ -531,7 +531,7 @@ export function QuickEntryModal({
                       setNewVaultLast4("");
                       setShowAddVaultInline(false);
                     }}
-                    className="rounded-full bg-ink text-white text-xs font-semibold px-3 py-1.5"
+                    className="rounded-full neu-blue text-xs font-semibold px-3 py-1.5"
                   >
                     Save Bank
                   </button>

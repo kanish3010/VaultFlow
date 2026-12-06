@@ -115,7 +115,7 @@ export function AnalyticsView({
   return (
     <div className="space-y-4">
       {/* Header & Timeframe Selector */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-surface rounded-bento border border-border shadow-card p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 neu-card rounded-bento p-5">
         <div>
           <h2 className="text-base font-semibold text-ink">
             Money Flow &amp; Wealth Analytics
@@ -124,7 +124,7 @@ export function AnalyticsView({
             Track incomes &amp; expenses across every day, week, month, and year
           </p>
         </div>
-        <div className="w-full sm:w-auto grid grid-cols-5 sm:flex items-center gap-1 bg-subtle p-1 rounded-full border border-border">
+        <div className="w-full sm:w-auto grid grid-cols-5 sm:flex items-center gap-1 neu-inset p-1 rounded-full">
           {(["daily", "weekly", "monthly", "yearly", "all"] as const).map((tf) => (
             <button
               key={tf}
@@ -135,7 +135,7 @@ export function AnalyticsView({
               }}
               className={`px-2 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-medium capitalize text-center transition ${
                 timeframe === tf
-                  ? "bg-ink text-white"
+                  ? "neu-blue"
                   : "text-ink-muted hover:text-ink"
               }`}
             >
@@ -146,7 +146,7 @@ export function AnalyticsView({
       </div>
 
       {/* Month-by-Month Individual Monitor (Jan..Dec across years) */}
-      <div className="bg-surface rounded-bento border border-border shadow-card p-5 space-y-5">
+      <div className="neu-card rounded-bento p-5 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-semibold text-ink">
@@ -158,7 +158,7 @@ export function AnalyticsView({
             </p>
           </div>
 
-          <div className="flex items-center gap-1.5 bg-subtle p-1 rounded-full border border-border">
+          <div className="flex items-center gap-1.5 neu-inset p-1 rounded-full">
             {availableYears.map((yr) => (
               <button
                 key={yr}
@@ -166,7 +166,7 @@ export function AnalyticsView({
                 onClick={() => setSelectedMonthKey(`${yr}-${selectedMonthNum}`)}
                 className={`px-3 py-1 rounded-full text-xs font-semibold transition ${
                   selectedYear === yr
-                    ? "bg-ink text-white"
+                    ? "neu-blue"
                     : "text-ink-muted hover:text-ink"
                 }`}
               >
@@ -177,7 +177,7 @@ export function AnalyticsView({
         </div>
 
         {/* 12 Month Pills */}
-        <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-1.5">
+        <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-2">
           {MONTHS.map((m) => {
             const key = `${selectedYear}-${m.num}`;
             const active = selectedMonthKey === key;
@@ -187,10 +187,10 @@ export function AnalyticsView({
                 key={key}
                 type="button"
                 onClick={() => setSelectedMonthKey(key)}
-                className={`py-2 px-2 rounded-full text-xs font-medium border transition flex items-center justify-center gap-1.5 ${
+                className={`py-2 px-2 rounded-full text-xs font-medium transition flex items-center justify-center gap-1.5 ${
                   active
-                    ? "bg-accent text-white border-accent"
-                    : "bg-subtle text-ink border-border hover:border-ink/40"
+                    ? "neu-blue"
+                    : "neu-pill text-ink hover:text-accent"
                 }`}
               >
                 <span>{m.short}</span>
@@ -265,10 +265,10 @@ export function AnalyticsView({
                           {formatMoney(cat.amount, cur)}
                         </span>
                       </div>
-                      <div className="w-full h-2 rounded-full bg-surface border border-border/70 overflow-hidden">
+                      <div className="w-full h-2.5 rounded-full neu-inset overflow-hidden p-0.5">
                         <div
                           style={{ width: `${pct}%` }}
-                          className="h-full bg-accent rounded-full"
+                          className="h-full bg-gradient-to-r from-[#4285F4] to-[#1A73E8] rounded-full"
                         />
                       </div>
                     </div>
@@ -295,12 +295,12 @@ export function AnalyticsView({
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div
-                        className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
+                        className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
                           tx.flowType === "income"
-                            ? "bg-accent-pale text-accent"
+                            ? "neu-knob text-accent"
                             : tx.flowType === "saving"
-                            ? "bg-ink text-white"
-                            : "bg-surface border border-border text-ink"
+                            ? "neu-blue"
+                            : "neu-knob text-ink-muted"
                         }`}
                       >
                         {tx.flowType === "income" ? (
@@ -351,7 +351,7 @@ export function AnalyticsView({
       </div>
 
       {/* Enclosed Single-Box Period Summary (Today / This Week / This Month / This Year) */}
-      <div className="bg-surface rounded-bento border border-border shadow-card p-5">
+      <div className="neu-card rounded-bento p-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border">
           {periodSummaries.map((p) => (
             <div key={p.period} className="py-3 sm:py-0 sm:px-4 first:pl-0 last:pr-0 space-y-1.5">
@@ -385,17 +385,17 @@ export function AnalyticsView({
       </div>
 
       {/* Period-by-Period Income vs Expense Timeline */}
-      <div className="bg-surface rounded-bento border border-border shadow-card p-5 space-y-4">
+      <div className="neu-card rounded-bento p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-semibold text-ink">
               Income vs Expense Timeline
             </h3>
             <p className="text-xs text-ink-muted">
-              Coral bars represent income; dark charcoal bars represent expenses
+              Blue bars represent income; slate bars represent expenses
             </p>
           </div>
-          <div className="flex items-center gap-1.5 bg-subtle p-1 rounded-full border border-border">
+          <div className="flex items-center gap-1.5 neu-inset p-1 rounded-full">
             {(
               [
                 { id: "daily", label: "Daily (14d)" },
@@ -410,7 +410,7 @@ export function AnalyticsView({
                 onClick={() => setGranularity(g.id)}
                 className={`px-3 py-1.5 rounded-full text-xs font-medium transition ${
                   granularity === g.id
-                    ? "bg-accent text-white"
+                    ? "neu-blue"
                     : "text-ink-muted hover:text-ink"
                 }`}
               >
@@ -420,36 +420,40 @@ export function AnalyticsView({
           </div>
         </div>
 
-        {/* Dual-bar chart in strict coral + ink palette */}
+        {/* Dual-bar chart in Neumorphic recessed tracks */}
         <div className="flex items-end justify-between gap-2 h-40 pt-4 pb-1 px-1 overflow-x-auto">
           {series.map((bucket) => {
             const incPct =
               bucket.income > 0
-                ? Math.max(8, Math.round((bucket.income / maxSeriesVal) * 100))
-                : 3;
+                ? Math.max(10, Math.round((bucket.income / maxSeriesVal) * 100))
+                : 0;
             const expPct =
               bucket.expense > 0
-                ? Math.max(8, Math.round((bucket.expense / maxSeriesVal) * 100))
-                : 3;
+                ? Math.max(10, Math.round((bucket.expense / maxSeriesVal) * 100))
+                : 0;
             return (
               <div
                 key={bucket.key}
-                className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end min-w-[42px]"
+                className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end min-w-[44px]"
                 title={`${bucket.label}: In ${formatMoney(bucket.income, cur)} / Out ${formatMoney(bucket.expense, cur)}`}
               >
-                <div className="flex items-end gap-1 h-28 w-full justify-center">
-                  <div
-                    style={{ height: `${incPct}%` }}
-                    className={`w-2.5 rounded-full transition-all duration-300 ${
-                      bucket.income > 0 ? "bg-accent" : "bg-border"
-                    }`}
-                  />
-                  <div
-                    style={{ height: `${expPct}%` }}
-                    className={`w-2.5 rounded-full transition-all duration-300 ${
-                      bucket.expense > 0 ? "bg-ink" : "bg-border"
-                    }`}
-                  />
+                <div className="flex items-end gap-1.5 h-28 w-full justify-center">
+                  <div className="w-2.5 h-full rounded-full neu-inset p-0.5 flex items-end overflow-hidden">
+                    {incPct > 0 && (
+                      <div
+                        style={{ height: `${incPct}%` }}
+                        className="w-full rounded-full bg-gradient-to-t from-[#1A73E8] to-[#5A95F5] transition-all duration-300"
+                      />
+                    )}
+                  </div>
+                  <div className="w-2.5 h-full rounded-full neu-inset p-0.5 flex items-end overflow-hidden">
+                    {expPct > 0 && (
+                      <div
+                        style={{ height: `${expPct}%` }}
+                        className="w-full rounded-full bg-gradient-to-t from-[#5F6368] to-[#9AA0A6] transition-all duration-300"
+                      />
+                    )}
+                  </div>
                 </div>
                 <span className="text-[10px] text-ink-muted whitespace-nowrap">
                   {bucket.label}
@@ -506,7 +510,7 @@ export function AnalyticsView({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Cash Flow Summary */}
-        <div className="lg:col-span-4 bg-surface rounded-bento border border-border shadow-card p-5 flex flex-col items-center justify-between gap-4">
+        <div className="lg:col-span-4 neu-card rounded-bento p-5 flex flex-col items-center justify-between gap-4">
           <div className="w-full flex items-center justify-between">
             <h3 className="text-sm font-semibold text-ink">Savings Efficiency</h3>
             <span className="text-xs text-ink-muted capitalize">{timeframe}</span>
@@ -537,7 +541,7 @@ export function AnalyticsView({
         </div>
 
         {/* Category Spend & Budget Bars */}
-        <div className="lg:col-span-5 bg-surface rounded-bento border border-border shadow-card p-5">
+        <div className="lg:col-span-5 neu-card rounded-bento p-5">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-semibold text-ink">Expense by Category</h3>
             <span className="text-xs text-ink-muted">
@@ -571,10 +575,10 @@ export function AnalyticsView({
                         ) : null}
                       </span>
                     </div>
-                    <div className="w-full h-2.5 rounded-full bg-subtle border border-border/60 overflow-hidden">
+                    <div className="w-full h-3 rounded-full neu-inset overflow-hidden p-0.5">
                       <div
                         style={{ width: `${Math.max(6, pctOfMax)}%` }}
-                        className="h-full rounded-full bg-accent transition-all duration-300"
+                        className="h-full rounded-full bg-gradient-to-r from-[#4285F4] to-[#1A73E8] transition-all duration-300"
                       />
                     </div>
                   </div>
@@ -585,7 +589,7 @@ export function AnalyticsView({
         </div>
 
         {/* Concentric Asset Mix */}
-        <div className="lg:col-span-3 bg-surface rounded-bento border border-border shadow-card p-5 flex flex-col justify-between">
+        <div className="lg:col-span-3 neu-card rounded-bento p-5 flex flex-col justify-between">
           <h3 className="text-sm font-semibold text-ink">Portfolio Mix</h3>
           <ConcentricWealthCircles
             items={[

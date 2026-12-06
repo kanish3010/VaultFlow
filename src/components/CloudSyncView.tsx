@@ -133,7 +133,7 @@ export function CloudSyncView() {
   return (
     <div className="space-y-4">
       {/* Multi-User & Google Accounts Switcher */}
-      <div className="bg-surface rounded-bento border border-border shadow-card p-5 space-y-4">
+      <div className="neu-card rounded-bento p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-ink">
@@ -149,9 +149,9 @@ export function CloudSyncView() {
             type="button"
             disabled={busy}
             onClick={handleGoogleSignIn}
-            className="px-4 py-2 rounded-full bg-ink text-white text-xs font-semibold inline-flex items-center gap-2 hover:opacity-90 transition disabled:opacity-50"
+            className="px-4 py-2 rounded-full neu-blue text-xs font-semibold inline-flex items-center gap-2 hover:opacity-95 transition disabled:opacity-50"
           >
-            <span className="w-4 h-4 rounded-full bg-white text-ink text-[10px] font-bold flex items-center justify-center">
+            <span className="w-4 h-4 rounded-full bg-white text-accent text-[10px] font-bold flex items-center justify-center">
               G
             </span>
             {user ? "Add Another Google Account" : "Continue with Google"}
@@ -161,16 +161,16 @@ export function CloudSyncView() {
         {authErr && <p className="text-xs text-accent font-medium">{authErr}</p>}
         {authMsg && <p className="text-xs text-ink font-medium">{authMsg}</p>}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {profiles.map((prof) => {
             const isActive = prof.id === activeProfile.id;
             return (
               <div
                 key={prof.id}
-                className={`rounded-2xl border p-3.5 flex items-center justify-between gap-2 transition ${
+                className={`rounded-2xl p-3.5 flex items-center justify-between gap-2 transition ${
                   isActive
-                    ? "bg-subtle border-accent"
-                    : "bg-subtle/60 border-border"
+                    ? "neu-pill ring-2 ring-accent/40"
+                    : "neu-pill"
                 }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -178,10 +178,10 @@ export function CloudSyncView() {
                     <img
                       src={prof.avatarUrl}
                       alt={prof.displayName}
-                      className="w-8 h-8 rounded-full object-cover border border-border shrink-0"
+                      className="w-8 h-8 rounded-full object-cover border border-white shrink-0"
                     />
                   ) : (
-                    <div className="w-8 h-8 rounded-full bg-accent-pale text-accent flex items-center justify-center text-xs font-bold shrink-0">
+                    <div className="w-8 h-8 rounded-full neu-knob text-accent flex items-center justify-center text-xs font-bold shrink-0">
                       {prof.displayName.charAt(0).toUpperCase()}
                     </div>
                   )}
@@ -190,7 +190,7 @@ export function CloudSyncView() {
                       <p className="text-xs font-semibold text-ink truncate">
                         {prof.displayName}
                       </p>
-                      <span className="px-2 py-0.5 rounded-full bg-surface border border-border text-[9px] font-medium text-ink-muted capitalize">
+                      <span className="px-2 py-0.5 rounded-full neu-inset text-[9px] font-medium text-ink-muted capitalize">
                         {prof.provider}
                       </span>
                     </div>
@@ -202,14 +202,14 @@ export function CloudSyncView() {
 
                 <div className="flex items-center gap-1 shrink-0">
                   {isActive ? (
-                    <span className="px-2.5 py-1 rounded-full bg-ink text-white text-[10px] font-semibold">
+                    <span className="px-2.5 py-1 rounded-full neu-blue text-[10px] font-semibold">
                       Active
                     </span>
                   ) : (
                     <button
                       type="button"
                       onClick={() => switchUserProfile(prof.id)}
-                      className="px-2.5 py-1 rounded-full bg-surface border border-border text-[10px] font-semibold text-ink hover:border-accent transition"
+                      className="px-2.5 py-1 rounded-full neu-knob text-[10px] font-semibold text-ink hover:text-accent transition"
                     >
                       Switch
                     </button>
@@ -218,7 +218,7 @@ export function CloudSyncView() {
                     <button
                       type="button"
                       onClick={() => removeUserProfile(prof.id)}
-                      className="w-7 h-7 rounded-full hover:bg-surface flex items-center justify-center text-ink-muted hover:text-accent transition"
+                      className="w-7 h-7 rounded-full hover:neu-knob flex items-center justify-center text-ink-muted hover:text-accent transition"
                       aria-label={`Remove ${prof.displayName}`}
                     >
                       <Trash2 className="w-3 h-3" />
@@ -241,18 +241,18 @@ export function CloudSyncView() {
             value={newProfileName}
             onChange={(e) => setNewProfileName(e.target.value)}
             placeholder="User / Profile name (e.g. Family, Work)"
-            className="rounded-2xl bg-subtle border border-border px-3.5 py-2 text-xs text-ink focus:outline-none focus:border-accent"
+            className="rounded-2xl neu-inset px-3.5 py-2 text-xs text-ink focus:outline-none"
           />
           <input
             type="email"
             value={newProfileEmail}
             onChange={(e) => setNewProfileEmail(e.target.value)}
             placeholder="Google / Gmail address (optional)"
-            className="sm:col-span-2 rounded-2xl bg-subtle border border-border px-3.5 py-2 text-xs text-ink focus:outline-none focus:border-accent"
+            className="sm:col-span-2 rounded-2xl neu-inset px-3.5 py-2 text-xs text-ink focus:outline-none"
           />
           <button
             type="submit"
-            className="rounded-full bg-accent text-white text-xs font-semibold px-4 py-2 inline-flex items-center justify-center gap-1.5"
+            className="rounded-full neu-blue text-xs font-semibold px-4 py-2 inline-flex items-center justify-center gap-1.5"
           >
             <UserPlus className="w-3.5 h-3.5" />
             Add User Account
@@ -262,10 +262,10 @@ export function CloudSyncView() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Cloud Sync & Supabase Auth */}
-        <div className="lg:col-span-7 bg-surface rounded-bento border border-border shadow-card p-5 space-y-4">
+        <div className="lg:col-span-7 neu-card rounded-bento p-5 space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-accent-pale flex items-center justify-center text-accent">
+              <div className="w-10 h-10 rounded-full neu-knob flex items-center justify-center text-accent">
                 <Cloud className="w-5 h-5" />
               </div>
               <div>
@@ -277,7 +277,7 @@ export function CloudSyncView() {
                 </p>
               </div>
             </div>
-            <span className="px-3 py-1 rounded-full bg-subtle border border-border text-[11px] font-medium text-ink capitalize">
+            <span className="px-3 py-1 rounded-full neu-inset text-[11px] font-medium text-ink capitalize">
               {syncStatus}
               {lastSyncedAt ? ` · ${lastSyncedAt}` : ""}
             </span>
@@ -292,7 +292,7 @@ export function CloudSyncView() {
                 your Supabase Project URL &amp; Anon Key below (and enable{" "}
                 <strong>Google</strong> under{" "}
                 <em>Authentication → Providers</em> in Supabase with redirect URL{" "}
-                <code className="px-1.5 py-0.5 rounded bg-subtle border border-border">
+                <code className="px-1.5 py-0.5 rounded neu-inset">
                   {typeof window !== "undefined"
                     ? `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}`
                     : "http://localhost:3000"}
@@ -305,7 +305,7 @@ export function CloudSyncView() {
                 value={sbUrl}
                 onChange={(e) => setSbUrl(e.target.value)}
                 placeholder="https://your-project.supabase.co"
-                className="w-full rounded-2xl bg-subtle border border-border px-3.5 py-2.5 text-xs text-ink focus:outline-none focus:border-accent"
+                className="w-full rounded-2xl neu-inset px-3.5 py-2.5 text-xs text-ink focus:outline-none"
               />
               <input
                 type="text"
@@ -313,11 +313,11 @@ export function CloudSyncView() {
                 value={sbKey}
                 onChange={(e) => setSbKey(e.target.value)}
                 placeholder="Supabase anon public key"
-                className="w-full rounded-2xl bg-subtle border border-border px-3.5 py-2.5 text-xs text-ink focus:outline-none focus:border-accent"
+                className="w-full rounded-2xl neu-inset px-3.5 py-2.5 text-xs text-ink focus:outline-none"
               />
               <button
                 type="submit"
-                className="px-5 py-2.5 rounded-full bg-ink text-white text-xs font-semibold"
+                className="px-5 py-2.5 rounded-full neu-blue text-xs font-semibold"
               >
                 Connect Supabase Project
               </button>
@@ -330,14 +330,14 @@ export function CloudSyncView() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Email address"
-                  className="rounded-2xl bg-subtle border border-border px-3.5 py-2.5 text-xs text-ink focus:outline-none focus:border-accent"
+                  className="rounded-2xl neu-inset px-3.5 py-2.5 text-xs text-ink focus:outline-none"
                 />
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Password (min 6 chars)"
-                  className="rounded-2xl bg-subtle border border-border px-3.5 py-2.5 text-xs text-ink focus:outline-none focus:border-accent"
+                  className="rounded-2xl neu-inset px-3.5 py-2.5 text-xs text-ink focus:outline-none"
                 />
               </div>
 
@@ -349,7 +349,7 @@ export function CloudSyncView() {
                   type="button"
                   disabled={busy}
                   onClick={() => handleAuth("signin")}
-                  className="px-5 py-2.5 rounded-full bg-accent text-white text-xs font-semibold disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-full neu-blue text-xs font-semibold disabled:opacity-50"
                 >
                   Sign In &amp; Sync
                 </button>
@@ -357,14 +357,14 @@ export function CloudSyncView() {
                   type="button"
                   disabled={busy}
                   onClick={() => handleAuth("signup")}
-                  className="px-5 py-2.5 rounded-full bg-ink text-white text-xs font-semibold disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-full neu-pill text-ink text-xs font-semibold hover:text-accent disabled:opacity-50"
                 >
                   Create Cloud Account
                 </button>
                 <button
                   type="button"
                   onClick={disconnectCloudConfig}
-                  className="px-4 py-2.5 rounded-full bg-subtle border border-border text-xs text-ink-muted hover:text-ink"
+                  className="px-4 py-2.5 rounded-full neu-pill text-xs text-ink-muted hover:text-ink"
                 >
                   Reset Cloud Keys
                 </button>
@@ -372,7 +372,7 @@ export function CloudSyncView() {
             </div>
           ) : (
             <div className="space-y-3 pt-2">
-              <div className="rounded-2xl bg-subtle border border-border p-3.5 flex items-center justify-between gap-2">
+              <div className="rounded-2xl neu-inset p-3.5 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-accent" />
                   <span className="text-xs font-medium text-ink">
@@ -396,7 +396,7 @@ export function CloudSyncView() {
                 <button
                   type="button"
                   onClick={() => syncNow("push")}
-                  className="px-4 py-2 rounded-full bg-accent text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-full neu-blue text-xs font-semibold inline-flex items-center gap-1.5"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   Push Local → Cloud
@@ -404,7 +404,7 @@ export function CloudSyncView() {
                 <button
                   type="button"
                   onClick={() => syncNow("pull")}
-                  className="px-4 py-2 rounded-full bg-ink text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-full neu-pill text-ink text-xs font-semibold inline-flex items-center gap-1.5 hover:text-accent"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   Pull Cloud → Local
@@ -415,7 +415,7 @@ export function CloudSyncView() {
         </div>
 
         {/* Preferences & Local Vault Controls */}
-        <div className="lg:col-span-5 bg-surface rounded-bento border border-border shadow-card p-5 space-y-4">
+        <div className="lg:col-span-5 neu-card rounded-bento p-5 space-y-4">
           <h3 className="text-base font-semibold text-ink">
             Profile &amp; Vault Preferences
           </h3>
@@ -431,7 +431,7 @@ export function CloudSyncView() {
                 onChange={(e) =>
                   updatePreferences({ displayName: e.target.value })
                 }
-                className="w-full rounded-2xl bg-subtle border border-border px-3.5 py-2 text-xs text-ink focus:outline-none focus:border-accent"
+                className="w-full rounded-2xl neu-inset px-3.5 py-2 text-xs text-ink focus:outline-none"
               />
             </div>
 
@@ -446,7 +446,7 @@ export function CloudSyncView() {
                     primaryCurrency: e.target.value as CurrencyCode,
                   })
                 }
-                className="w-full rounded-2xl bg-subtle border border-border px-3 py-2 text-xs text-ink focus:outline-none focus:border-accent"
+                className="w-full rounded-2xl neu-inset px-3 py-2 text-xs text-ink focus:outline-none"
               >
                 <option value="INR">INR (₹)</option>
                 <option value="USD">USD ($)</option>
@@ -468,16 +468,16 @@ export function CloudSyncView() {
                     monthlySavingsGoal: Number(e.target.value) || 0,
                   })
                 }
-                className="w-full rounded-2xl bg-subtle border border-border px-3.5 py-2 text-xs text-ink focus:outline-none focus:border-accent"
+                className="w-full rounded-2xl neu-inset px-3.5 py-2 text-xs text-ink focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2 pt-2 border-t border-border/70">
+          <div className="flex flex-wrap gap-2.5 pt-2 border-t border-border/70">
             <button
               type="button"
               onClick={() => exportFullBackupJson(state)}
-              className="px-3.5 py-2 rounded-full bg-subtle border border-border text-xs font-medium text-ink inline-flex items-center gap-1.5 hover:border-ink"
+              className="px-3.5 py-2 rounded-full neu-pill text-xs font-medium text-ink inline-flex items-center gap-1.5 hover:text-accent"
             >
               <Download className="w-3.5 h-3.5" />
               Backup JSON
@@ -485,7 +485,7 @@ export function CloudSyncView() {
             <button
               type="button"
               onClick={resetToSampleData}
-              className="px-3.5 py-2 rounded-full bg-subtle border border-border text-xs font-medium text-ink inline-flex items-center gap-1.5 hover:border-ink"
+              className="px-3.5 py-2 rounded-full neu-pill text-xs font-medium text-ink inline-flex items-center gap-1.5 hover:text-accent"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Load Sample Data
@@ -493,7 +493,7 @@ export function CloudSyncView() {
             <button
               type="button"
               onClick={clearAllData}
-              className="px-3.5 py-2 rounded-full bg-subtle border border-border text-xs font-medium text-accent inline-flex items-center gap-1.5 hover:border-accent"
+              className="px-3.5 py-2 rounded-full neu-pill text-xs font-medium text-accent inline-flex items-center gap-1.5"
             >
               <Trash2 className="w-3.5 h-3.5" />
               Reset All to Zero
@@ -503,7 +503,7 @@ export function CloudSyncView() {
       </div>
 
       {/* Accounts Management Card */}
-      <div className="bg-surface rounded-bento border border-border shadow-card p-5 space-y-4">
+      <div className="neu-card rounded-bento p-5 space-y-4">
         <div>
           <h3 className="text-base font-semibold text-ink">Accounts &amp; Opening Balances</h3>
           <p className="text-xs text-ink-muted">
@@ -517,7 +517,7 @@ export function CloudSyncView() {
             value={accBankName}
             onChange={(e) => setAccBankName(e.target.value)}
             placeholder="Bank name (e.g. HDFC Bank)"
-            className="sm:col-span-2 rounded-2xl bg-subtle border border-border px-3.5 py-2 text-xs text-ink focus:outline-none focus:border-accent"
+            className="sm:col-span-2 rounded-2xl neu-inset px-3.5 py-2 text-xs text-ink focus:outline-none"
           />
           <input
             type="text"
@@ -525,12 +525,12 @@ export function CloudSyncView() {
             value={accName}
             onChange={(e) => setAccName(e.target.value)}
             placeholder="Vault label (e.g. Primary Bank)"
-            className="rounded-2xl bg-subtle border border-border px-3.5 py-2 text-xs text-ink focus:outline-none focus:border-accent"
+            className="rounded-2xl neu-inset px-3.5 py-2 text-xs text-ink focus:outline-none"
           />
           <select
             value={accType}
             onChange={(e) => setAccType(e.target.value as AccountType)}
-            className="rounded-2xl bg-subtle border border-border px-3 py-2 text-xs text-ink focus:outline-none focus:border-accent"
+            className="rounded-2xl neu-inset px-3 py-2 text-xs text-ink focus:outline-none"
           >
             <option value="bank">Bank</option>
             <option value="upi">UPI</option>
@@ -544,21 +544,21 @@ export function CloudSyncView() {
             value={accOpening}
             onChange={(e) => setAccOpening(e.target.value)}
             placeholder="Opening balance"
-            className="rounded-2xl bg-subtle border border-border px-3.5 py-2 text-xs text-ink focus:outline-none focus:border-accent"
+            className="rounded-2xl neu-inset px-3.5 py-2 text-xs text-ink focus:outline-none"
           />
           <button
             type="submit"
-            className="rounded-full bg-ink text-white text-xs font-semibold px-4 py-2 hover:opacity-90 transition"
+            className="rounded-full neu-blue text-xs font-semibold px-4 py-2 hover:opacity-95 transition"
           >
             Add Account
           </button>
         </form>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {state.accounts.map((acc) => (
             <div
               key={acc.id}
-              className="flex items-start justify-between gap-2 px-3.5 py-3 rounded-2xl bg-subtle border border-border text-xs"
+              className="flex items-start justify-between gap-2 px-3.5 py-3 rounded-2xl neu-pill text-xs"
             >
               <div className="min-w-0 flex-1 space-y-1.5">
                 <input
@@ -569,7 +569,7 @@ export function CloudSyncView() {
                   }
                   placeholder="Add bank name (e.g. HDFC Bank)"
                   aria-label={`Bank name for ${acc.name}`}
-                  className="w-full rounded-xl bg-surface border border-border px-2.5 py-1 text-[11px] font-semibold text-ink focus:outline-none focus:border-accent"
+                  className="w-full rounded-xl neu-inset px-2.5 py-1 text-[11px] font-semibold text-ink focus:outline-none"
                 />
                 <div className="flex items-center gap-1.5">
                   <input
@@ -590,7 +590,7 @@ export function CloudSyncView() {
                     }
                     placeholder="Last 4"
                     aria-label={`Last 4 digits for ${acc.name}`}
-                    className="w-16 rounded-full bg-surface border border-border px-2 py-0.5 text-[10px] text-ink text-center focus:outline-none focus:border-accent"
+                    className="w-16 rounded-full neu-inset px-2 py-0.5 text-[10px] text-ink text-center focus:outline-none"
                   />
                 </div>
                 <div className="flex items-center gap-1.5 text-[11px] text-ink-muted">
@@ -606,7 +606,7 @@ export function CloudSyncView() {
                       })
                     }
                     aria-label={`Opening balance for ${acc.name}`}
-                    className="w-24 rounded-full bg-surface border border-border px-2 py-0.5 text-[11px] font-semibold text-ink focus:outline-none focus:border-accent"
+                    className="w-24 rounded-full neu-inset px-2 py-0.5 text-[11px] font-semibold text-ink focus:outline-none"
                   />
                   <span>{acc.currency}</span>
                 </div>
@@ -618,7 +618,7 @@ export function CloudSyncView() {
                   }
                   placeholder="Details (Branch, IFSC, UPI ID...)"
                   aria-label={`Details for ${acc.name}`}
-                  className="w-full rounded-xl bg-surface border border-border px-2.5 py-1 text-[11px] text-ink focus:outline-none focus:border-accent"
+                  className="w-full rounded-xl neu-inset px-2.5 py-1 text-[11px] text-ink focus:outline-none"
                 />
               </div>
               {state.accounts.length > 1 && (
@@ -637,9 +637,9 @@ export function CloudSyncView() {
       </div>
 
       {/* Mobile App (PWA & Capacitor) Readiness Card */}
-      <div className="bg-surface rounded-bento border border-border shadow-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="neu-card rounded-bento p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-full bg-ink text-white flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-full neu-blue flex items-center justify-center shrink-0">
             <Smartphone className="w-5 h-5" />
           </div>
           <div>
