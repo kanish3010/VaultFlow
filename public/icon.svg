@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <rect width="128" height="128" rx="36" fill="#4E4F4C"/>
-  <circle cx="64" cy="64" r="36" stroke="#E8B97E" stroke-width="11" stroke-dasharray="166 64" stroke-linecap="round"/>
-  <circle cx="96" cy="40" r="7" fill="#F7E3C2"/>
+  <rect width="128" height="128" rx="36" fill="#587188"/>
+  <circle cx="64" cy="64" r="36" stroke="#E6DED0" stroke-width="11" stroke-dasharray="166 64" stroke-linecap="round"/>
+  <circle cx="96" cy="40" r="7" fill="#F4EFE4"/>
   <text x="64" y="76" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="38" font-weight="700">₹</text>
 </svg>
