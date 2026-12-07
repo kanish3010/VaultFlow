@@ -607,7 +607,7 @@ export function SavingsAssetsView({
                     <button
                       type="button"
                       onClick={() => onOpenEntry("gold")}
-                      className="px-3 py-1 rounded-full bg-accent text-white text-[11px] font-semibold hover:opacity-95 transition inline-flex items-center gap-1 shrink-0"
+                      className="px-3 py-1 rounded-full bg-accent text-canvas text-[11px] font-semibold hover:opacity-95 transition inline-flex items-center gap-1 shrink-0"
                     >
                       <Plus className="w-3 h-3" />
                       Buy Gold

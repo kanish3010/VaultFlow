@@ -358,7 +358,7 @@ export function DashboardView({
                     onClick={() => setAccountFilter("all")}
                     className={`px-3 py-1 rounded-full text-[11px] font-medium border transition ${
                       accountFilter === "all"
-                        ? "bg-accent text-white border-accent"
+                        ? "bg-accent text-canvas border-accent"
                         : "bg-subtle text-ink-muted border-border hover:text-ink"
                     }`}
                   >
@@ -380,7 +380,7 @@ export function DashboardView({
                       }}
                       className={`px-3 py-1 rounded-full text-[11px] font-medium border transition truncate max-w-[140px] ${
                         accountFilter === acc.id
-                          ? "bg-accent text-white border-accent"
+                          ? "bg-accent text-canvas border-accent"
                           : "bg-subtle text-ink-muted border-border hover:text-ink"
                       }`}
                     >
@@ -420,7 +420,7 @@ export function DashboardView({
                       />
                       <button
                         type="submit"
-                        className="px-2.5 py-0.5 rounded-full bg-accent text-white text-[10px] font-medium"
+                        className="px-2.5 py-0.5 rounded-full bg-accent text-canvas text-[10px] font-medium"
                       >
                         Save
                       </button>
@@ -500,7 +500,7 @@ export function DashboardView({
                     }}
                     className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium transition ${
                       vaultPanelMode === "edit"
-                        ? "bg-accent text-white"
+                        ? "bg-accent text-canvas"
                         : "text-ink-muted"
                     }`}
                   >
@@ -519,7 +519,7 @@ export function DashboardView({
                     }}
                     className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium transition ${
                       vaultPanelMode === "add"
-                        ? "bg-accent text-white"
+                        ? "bg-accent text-canvas"
                         : "text-ink-muted"
                     }`}
                   >
@@ -587,7 +587,7 @@ export function DashboardView({
                 />
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded-full bg-accent text-white text-xs font-semibold shrink-0"
+                  className="px-4 py-1.5 rounded-full bg-accent text-canvas text-xs font-semibold shrink-0"
                 >
                   {vaultPanelMode === "edit" ? "Save" : "Add Vault"}
                 </button>
@@ -739,7 +739,7 @@ export function DashboardView({
               />
               <button
                 type="submit"
-                className="sm:col-span-1 rounded-full bg-accent text-white py-2 px-4 text-xs font-semibold hover:opacity-95 transition"
+                className="sm:col-span-1 rounded-full bg-accent text-canvas py-2 px-4 text-xs font-semibold hover:opacity-95 transition"
               >
                 Save
               </button>

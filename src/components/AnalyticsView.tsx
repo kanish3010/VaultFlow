@@ -197,7 +197,7 @@ export function AnalyticsView({
                 {hasActivity && (
                   <span
                     className={`w-1.5 h-1.5 rounded-full ${
-                      active ? "bg-white" : "bg-accent"
+                      active ? "bg-current opacity-85" : "bg-accent"
                     }`}
                   />
                 )}

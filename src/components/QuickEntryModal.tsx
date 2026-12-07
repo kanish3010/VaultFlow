@@ -624,7 +624,7 @@ export function QuickEntryModal({
               </button>
               <button
                 type="submit"
-                className="px-6 py-2.5 rounded-full text-xs font-semibold bg-accent text-white hover:opacity-95 transition"
+                className="px-6 py-2.5 rounded-full text-xs font-semibold bg-accent text-canvas hover:opacity-95 transition"
               >
                 {isEditing ? "Save Changes" : "Save Transaction"}
               </button>
@@ -735,7 +735,7 @@ export function QuickEntryModal({
               </button>
               <button
                 type="submit"
-                className="px-6 py-2.5 rounded-full text-xs font-semibold bg-accent text-white hover:opacity-95 transition"
+                className="px-6 py-2.5 rounded-full text-xs font-semibold bg-accent text-canvas hover:opacity-95 transition"
               >
                 {isEditing ? "Save Changes" : "Save Fixed Deposit"}
               </button>
@@ -896,7 +896,7 @@ export function QuickEntryModal({
               </button>
               <button
                 type="submit"
-                className="px-6 py-2.5 rounded-full text-xs font-semibold bg-accent text-white hover:opacity-95 transition"
+                className="px-6 py-2.5 rounded-full text-xs font-semibold bg-accent text-canvas hover:opacity-95 transition"
               >
                 {isEditing ? "Save Changes" : "Save Gold Purchase"}
               </button>

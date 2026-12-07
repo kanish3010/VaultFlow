@@ -81,7 +81,7 @@ export function ConcentricWealthCircles({
     "var(--chart-circle-3)",
     "var(--chart-circle-4)",
   ];
-  const textColors = ["text-ink", "text-ink", "text-white", "text-white"];
+  const textColors = ["text-ink", "text-ink", "text-white", "text-canvas"];
 
   return (
     <div className="relative flex items-center justify-center w-full py-2 min-h-[244px]">
@@ -89,7 +89,7 @@ export function ConcentricWealthCircles({
         {sorted.map((item, idx) => {
           const size = diameters[idx] ?? 80;
           const bg = fills[idx] ?? "var(--chart-circle-4)";
-          const txt = textColors[idx] ?? "text-white";
+          const txt = textColors[idx] ?? "text-canvas";
           const isInnermost = idx === sorted.length - 1;
           return (
             <div
@@ -109,7 +109,11 @@ export function ConcentricWealthCircles({
               </span>
               <span
                 className={`text-[10px] leading-tight truncate max-w-[85%] ${
-                  idx === 3 ? "text-white/85" : "text-ink-muted"
+                  idx === 3
+                    ? "text-canvas opacity-80"
+                    : idx === 2
+                    ? "text-white/85"
+                    : "text-ink-muted"
                 }`}
               >
                 {item.label}
@@ -257,7 +261,7 @@ export function YearlyComparisonCard({
           {prevYear}
         </div>
         <div
-          className="px-3 py-1 rounded-full bg-accent text-white text-[11px] font-semibold shadow-soft"
+          className="px-3 py-1 rounded-full bg-accent text-canvas text-[11px] font-semibold shadow-soft"
           title={`${currentYear}: ${formatMoney(currentValue, currency)}`}
         >
           {currentYear}
