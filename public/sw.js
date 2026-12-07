@@ -1,5 +1,5 @@
-const CACHE_NAME = "vaultflow-shell-v6";
-const SHELL_ASSETS = ["./", "./manifest.webmanifest", "./icon.svg", "./icon.svg?v=6"];
+const CACHE_NAME = "vaultflow-shell-v7";
+const SHELL_ASSETS = ["./", "./manifest.webmanifest", "./icon.svg", "./icon.svg?v=7"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

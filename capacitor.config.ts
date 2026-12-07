@@ -10,7 +10,7 @@ const config: CapacitorConfig = {
   plugins: {
     SplashScreen: {
       launchAutoHide: true,
-      backgroundColor: "#E6DED0",
+      backgroundColor: "#E7E3DC",
     },
   },
 };

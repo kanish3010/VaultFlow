@@ -13,17 +13,17 @@ export function VaultFlowLogo({
       className={className}
       aria-hidden="true"
     >
-      <rect width="128" height="128" rx="64" fill="#587188" />
+      <rect width="128" height="128" rx="64" fill="#3E3B35" />
       <circle
         cx="64"
         cy="64"
         r="38"
-        stroke="#E6DED0"
+        stroke="#E7E3DC"
         strokeWidth="11"
         strokeDasharray="172 68"
         strokeLinecap="round"
       />
-      <circle cx="96" cy="40" r="7" fill="#F4EFE4" />
+      <circle cx="96" cy="40" r="7" fill="#F6F4EF" />
       <text
         x="64"
         y="76"
