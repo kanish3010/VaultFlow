@@ -736,7 +736,7 @@ export function AnalyticsView({
               Income vs Expense Timeline
             </h3>
             <p className="text-xs text-ink-muted">
-              High-contrast bars represent income; muted bars represent expenses
+              Blue bars represent income; slate bars represent expenses
             </p>
           </div>
           <div className="flex items-center gap-1.5 neu-inset p-1 rounded-full">
