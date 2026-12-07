@@ -98,6 +98,7 @@ export function AnalyticsView({
   );
   const [weekOffset, setWeekOffset] = useState<number>(0);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [showAllTimelineRows, setShowAllTimelineRows] = useState(false);
 
   const selectedYear = Number(selectedMonthKey.slice(0, 4));
   const selectedMonthNum = selectedMonthKey.slice(5, 7);
@@ -261,6 +262,32 @@ export function AnalyticsView({
     1,
     ...series.map((b) => Math.max(b.income, b.expense))
   );
+
+  const timelineTotals = useMemo(
+    () =>
+      series.reduce(
+        (acc, b) => ({
+          income: acc.income + b.income,
+          expense: acc.expense + b.expense,
+          saving: acc.saving + b.saving,
+          net: acc.net + b.net,
+        }),
+        { income: 0, expense: 0, saving: 0, net: 0 }
+      ),
+    [series]
+  );
+
+  const activeSeriesRows = useMemo(
+    () =>
+      [...series]
+        .reverse()
+        .filter((b) => b.income > 0 || b.expense > 0 || b.saving > 0),
+    [series]
+  );
+
+  const visibleSeriesRows = showAllTimelineRows
+    ? [...series].reverse()
+    : activeSeriesRows;
 
   return (
     <div className="space-y-6">
@@ -728,23 +755,35 @@ export function AnalyticsView({
         </div>
       </div>
 
-      {/* Period-by-Period Income vs Expense Timeline */}
+      {/* Compact Modern Income vs Expense Timeline */}
       <div className="neu-card rounded-bento p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
+          <div className="space-y-1">
             <h3 className="text-sm font-semibold text-ink">
               Income vs Expense Timeline
             </h3>
-            <p className="text-xs text-ink-muted">
-              Blue bars represent income; slate bars represent expenses
-            </p>
+            <div className="flex items-center gap-3 text-[11px] text-ink-muted">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-accent" />
+                Income
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-ink-faint" />
+                Expense
+              </span>
+              <span className="text-ink-faint">·</span>
+              <span>
+                {activeSeriesRows.length}/{series.length} active
+              </span>
+            </div>
           </div>
-          <div className="flex items-center gap-1.5 neu-inset p-1 rounded-full">
+
+          <div className="flex items-center gap-1 neu-inset p-1 rounded-full">
             {(
               [
-                { id: "daily", label: "Daily (14d)" },
-                { id: "weekly", label: "Weekly (8w)" },
-                { id: "monthly", label: "Monthly (12m)" },
+                { id: "daily", label: "14D" },
+                { id: "weekly", label: "8W" },
+                { id: "monthly", label: "12M" },
                 { id: "yearly", label: "Yearly" },
               ] as const
             ).map((g) => (
@@ -752,7 +791,7 @@ export function AnalyticsView({
                 key={g.id}
                 type="button"
                 onClick={() => setGranularity(g.id)}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium transition ${
+                className={`px-3 py-1 rounded-full text-xs font-medium transition ${
                   granularity === g.id
                     ? "neu-primary"
                     : "text-ink-muted hover:text-ink"
@@ -764,25 +803,54 @@ export function AnalyticsView({
           </div>
         </div>
 
-        {/* Dual-bar chart in Neumorphic recessed tracks */}
-        <div className="flex items-end justify-between gap-2 h-40 pt-4 pb-1 px-1 overflow-x-auto">
+        {/* Concise Period Totals Pill Strip */}
+        <div className="grid grid-cols-3 gap-2.5 rounded-2xl neu-inset px-4 py-2.5 text-xs">
+          <div>
+            <p className="text-[10px] text-ink-muted">Inflow</p>
+            <p className="font-bold text-accent tabular-nums">
+              +{formatMoney(timelineTotals.income, cur)}
+            </p>
+          </div>
+          <div>
+            <p className="text-[10px] text-ink-muted">Outflow</p>
+            <p className="font-bold text-ink tabular-nums">
+              -{formatMoney(timelineTotals.expense, cur)}
+            </p>
+          </div>
+          <div className="text-right">
+            <p className="text-[10px] text-ink-muted">Net Flow</p>
+            <p className="font-bold text-ink tabular-nums">
+              {formatMoney(timelineTotals.net, cur)}
+            </p>
+          </div>
+        </div>
+
+        {/* Sleek Slim Bar Chart */}
+        <div className="flex items-end justify-between gap-2 h-28 pt-2 pb-1 px-1 overflow-x-auto">
           {series.map((bucket) => {
+            const hasVal = bucket.income > 0 || bucket.expense > 0;
             const incPct =
               bucket.income > 0
-                ? Math.max(10, Math.round((bucket.income / maxSeriesVal) * 100))
+                ? Math.max(14, Math.round((bucket.income / maxSeriesVal) * 100))
                 : 0;
             const expPct =
               bucket.expense > 0
-                ? Math.max(10, Math.round((bucket.expense / maxSeriesVal) * 100))
+                ? Math.max(14, Math.round((bucket.expense / maxSeriesVal) * 100))
                 : 0;
             return (
-              <div
+              <button
                 key={bucket.key}
-                className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end min-w-[44px]"
+                type="button"
+                onClick={() => {
+                  if (granularity === "monthly") setSelectedMonthKey(bucket.key);
+                }}
+                className={`flex-1 flex flex-col items-center gap-1.5 h-full justify-end min-w-[38px] group ${
+                  hasVal ? "opacity-100" : "opacity-55 hover:opacity-85"
+                } transition-opacity`}
                 title={`${bucket.label}: In ${formatMoney(bucket.income, cur)} / Out ${formatMoney(bucket.expense, cur)}`}
               >
-                <div className="flex items-end gap-1.5 h-28 w-full justify-center">
-                  <div className="w-2.5 h-full rounded-full neu-inset p-0.5 flex items-end overflow-hidden">
+                <div className="flex items-end gap-1 h-20 w-full justify-center">
+                  <div className="w-2 h-full rounded-full neu-inset p-[1.5px] flex items-end overflow-hidden">
                     {incPct > 0 && (
                       <div
                         style={{ height: `${incPct}%` }}
@@ -790,7 +858,7 @@ export function AnalyticsView({
                       />
                     )}
                   </div>
-                  <div className="w-2.5 h-full rounded-full neu-inset p-0.5 flex items-end overflow-hidden">
+                  <div className="w-2 h-full rounded-full neu-inset p-[1.5px] flex items-end overflow-hidden">
                     {expPct > 0 && (
                       <div
                         style={{ height: `${expPct}%` }}
@@ -799,56 +867,72 @@ export function AnalyticsView({
                     )}
                   </div>
                 </div>
-                <span className="text-[10px] text-ink-muted whitespace-nowrap">
+                <span
+                  className={`text-[10px] whitespace-nowrap ${
+                    hasVal ? "font-semibold text-ink" : "text-ink-muted"
+                  }`}
+                >
                   {bucket.label}
                 </span>
-              </div>
+              </button>
             );
           })}
         </div>
 
-        {/* Compact period ledger table */}
-        <div className="overflow-x-auto pt-2 border-t border-border/70">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="text-ink-muted border-b border-border/70">
-                <th className="py-2 font-medium">Period</th>
-                <th className="py-2 font-medium text-right">Income</th>
-                <th className="py-2 font-medium text-right">Expense</th>
-                <th className="py-2 font-medium text-right">Saved</th>
-                <th className="py-2 font-medium text-right">Net Flow</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/50">
-              {[...series].reverse().map((b) => (
-                <tr
+        {/* Concise Active-Only Breakdown Cards (No empty zero wall) */}
+        <div className="pt-2 border-t border-border/70 space-y-2.5">
+          {visibleSeriesRows.length === 0 ? (
+            <p className="text-xs text-ink-muted text-center py-2">
+              No activity recorded in this window.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {visibleSeriesRows.map((b) => (
+                <div
                   key={b.key}
                   onClick={() => {
                     if (granularity === "monthly") setSelectedMonthKey(b.key);
                   }}
-                  className={
+                  className={`rounded-2xl neu-inset px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs ${
                     granularity === "monthly"
-                      ? "cursor-pointer hover:bg-subtle/60 transition"
-                      : undefined
-                  }
+                      ? "cursor-pointer hover:ring-1 hover:ring-accent/40 transition"
+                      : ""
+                  }`}
                 >
-                  <td className="py-2 font-medium text-ink">{b.label}</td>
-                  <td className="py-2 text-right text-accent font-semibold">
-                    +{formatMoney(b.income, cur)}
-                  </td>
-                  <td className="py-2 text-right text-ink font-semibold">
-                    -{formatMoney(b.expense, cur)}
-                  </td>
-                  <td className="py-2 text-right text-ink-muted">
-                    {formatMoney(b.saving, cur)}
-                  </td>
-                  <td className="py-2 text-right font-bold text-ink">
-                    {formatMoney(b.net, cur)}
-                  </td>
-                </tr>
+                  <div className="min-w-0">
+                    <p className="font-semibold text-ink">{b.label}</p>
+                    <p className="text-[11px] text-ink-muted tabular-nums">
+                      <span className="text-accent font-medium">
+                        +{formatMoney(b.income, cur)}
+                      </span>
+                      {" · "}
+                      <span>-{formatMoney(b.expense, cur)}</span>
+                    </p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="text-[10px] text-ink-muted">Net</p>
+                    <p className="font-bold text-ink tabular-nums">
+                      {formatMoney(b.net, cur)}
+                    </p>
+                  </div>
+                </div>
               ))}
-            </tbody>
-          </table>
+            </div>
+          )}
+
+          {series.length > activeSeriesRows.length && (
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={() => setShowAllTimelineRows((v) => !v)}
+                className="px-3.5 py-1 rounded-full neu-pill text-[11px] font-medium text-ink-muted hover:text-ink transition"
+              >
+                {showAllTimelineRows
+                  ? "Show active periods only"
+                  : `Show all ${series.length} periods (${series.length - activeSeriesRows.length} empty)`}
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
