@@ -353,39 +353,41 @@ export function AppShell() {
           </div>
         )}
 
-        {/* Unified Airy Hero Strip */}
-        <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-          <div>
-            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-ink">
-              Track every rupee clearly
-            </h1>
-            <p className="text-xs sm:text-sm text-ink-muted mt-1">
-              Incomes, expenses, Bank FDs &amp; Gold in one flow
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3.5 flex-wrap">
-            <div className="px-3.5 py-1.5 rounded-full neu-inset inline-flex items-center gap-2 text-xs text-ink-muted">
-              <span className="font-bold text-ink">{dayNum}</span>
-              <span>
-                {weekday}, {monthShort}
-              </span>
+        {/* Hero Strip (Dashboard / Overview only) */}
+        {activeView === "dashboard" && (
+          <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+            <div>
+              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-ink">
+                Track every rupee clearly
+              </h1>
+              <p className="text-xs sm:text-sm text-ink-muted mt-1">
+                Incomes, expenses, Bank FDs &amp; Gold in one flow
+              </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setActiveView("savings")}
-              className="px-3.5 py-1.5 rounded-full neu-pill hover:text-accent transition inline-flex items-center gap-1.5 text-xs tabular-nums"
-              title="Open FD & Gold Market Terminal"
-            >
-              <TrendingUp className="w-3.5 h-3.5 text-accent" />
-              <span className="text-ink-muted">22K</span>
-              <span className="font-bold text-ink">
-                ₹{state.preferences.goldRate22kPerGram.toLocaleString("en-IN")}/g
-              </span>
-            </button>
-          </div>
-        </section>
+            <div className="flex items-center gap-3.5 flex-wrap">
+              <div className="px-3.5 py-1.5 rounded-full neu-inset inline-flex items-center gap-2 text-xs text-ink-muted">
+                <span className="font-bold text-ink">{dayNum}</span>
+                <span>
+                  {weekday}, {monthShort}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setActiveView("savings")}
+                className="px-3.5 py-1.5 rounded-full neu-pill hover:text-accent transition inline-flex items-center gap-1.5 text-xs tabular-nums"
+                title="Open FD & Gold Market Terminal"
+              >
+                <TrendingUp className="w-3.5 h-3.5 text-accent" />
+                <span className="text-ink-muted">22K</span>
+                <span className="font-bold text-ink">
+                  ₹{state.preferences.goldRate22kPerGram.toLocaleString("en-IN")}/g
+                </span>
+              </button>
+            </div>
+          </section>
+        )}
 
         {/* Main Workspace: Slim Left Rail + Active View */}
         <div className="flex gap-6 items-start">
