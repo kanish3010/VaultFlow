@@ -1,19 +1,67 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { ArrowDownLeft, ArrowUpRight, Pencil, PiggyBank } from "lucide-react";
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Pencil,
+  PiggyBank,
+} from "lucide-react";
 import { useFinance } from "@/context/FinanceContext";
 import {
   computeAllPeriodSummaries,
   computeDashboardMetrics,
   computePeriodSeries,
   computeSpecificMonthMetrics,
+  convertCurrency,
   formatMoney,
   getLocalDateIso,
+  getWeekStartIso,
 } from "@/lib/finance-math";
 import type { PeriodGranularity, TimeframeFilter } from "@/types/finance";
 import type { EditEntryTarget } from "@/components/QuickEntryModal";
-import { ConcentricWealthCircles, DarkSavingsGauge } from "@/components/BentoCharts";
+import {
+  CategoryBreakdownPie,
+  ConcentricWealthCircles,
+  DarkSavingsGauge,
+  type PieCategorySlice,
+} from "@/components/BentoCharts";
+
+const PIE_PALETTE = [
+  { fill: "var(--pie-1)", textColor: "var(--pie-text-1)" },
+  { fill: "var(--pie-2)", textColor: "var(--pie-text-2)" },
+  { fill: "var(--pie-3)", textColor: "var(--pie-text-3)" },
+  { fill: "var(--pie-4)", textColor: "var(--pie-text-4)" },
+  { fill: "var(--pie-5)", textColor: "var(--pie-text-5)" },
+  { fill: "var(--pie-6)", textColor: "var(--pie-text-6)" },
+];
+
+function shiftMonthKey(monthKey: string, delta: number): string {
+  const [y, m] = monthKey.split("-").map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function getWeekBounds(todayIso: string, weekOffset: number) {
+  const baseMondayIso = getWeekStartIso(todayIso);
+  const [y, m, day] = baseMondayIso.split("-").map(Number);
+  const start = new Date(y, m - 1, day + weekOffset * 7);
+  const end = new Date(y, m - 1, day + weekOffset * 7 + 6);
+  const startIso = getLocalDateIso(start);
+  const endIso = getLocalDateIso(end);
+  const startLabel = start.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+  });
+  const endLabel = end.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+  });
+  return { startIso, endIso, label: `${startLabel} – ${endLabel}` };
+}
 
 const MONTHS = [
   { num: "01", short: "Jan" },
@@ -42,6 +90,14 @@ export function AnalyticsView({
   const [selectedMonthKey, setSelectedMonthKey] = useState<string>(
     todayIso.slice(0, 7)
   );
+  const [statsMode, setStatsMode] = useState<
+    "weekly" | "monthly" | "yearly" | "all"
+  >("monthly");
+  const [statsFlowTab, setStatsFlowTab] = useState<"income" | "expense">(
+    "expense"
+  );
+  const [weekOffset, setWeekOffset] = useState<number>(0);
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
   const selectedYear = Number(selectedMonthKey.slice(0, 4));
   const selectedMonthNum = selectedMonthKey.slice(5, 7);
@@ -86,6 +142,100 @@ export function AnalyticsView({
 
   const cur = metrics.targetCurrency;
 
+  const statsData = useMemo(() => {
+    const week = getWeekBounds(todayIso, weekOffset);
+    const periodLabel =
+      statsMode === "monthly"
+        ? monthDetail.shortLabel
+        : statsMode === "yearly"
+        ? String(selectedYear)
+        : statsMode === "weekly"
+        ? week.label
+        : "All Time";
+
+    const filteredTxs = state.transactions.filter((tx) => {
+      if (statsMode === "monthly") {
+        return tx.occurredOn.slice(0, 7) === selectedMonthKey;
+      }
+      if (statsMode === "yearly") {
+        return tx.occurredOn.slice(0, 4) === String(selectedYear);
+      }
+      if (statsMode === "weekly") {
+        return tx.occurredOn >= week.startIso && tx.occurredOn <= week.endIso;
+      }
+      return true;
+    });
+
+    let incomeTotal = 0;
+    let expenseTotal = 0;
+    const incomeMap = new Map<string, number>();
+    const expenseMap = new Map<string, number>();
+
+    for (const tx of filteredTxs) {
+      const amt = convertCurrency(tx.amount, tx.currency, cur);
+      if (tx.flowType === "income") {
+        incomeTotal += amt;
+        incomeMap.set(tx.categoryName, (incomeMap.get(tx.categoryName) ?? 0) + amt);
+      } else if (tx.flowType === "expense") {
+        expenseTotal += amt;
+        expenseMap.set(
+          tx.categoryName,
+          (expenseMap.get(tx.categoryName) ?? 0) + amt
+        );
+      }
+    }
+
+    const activeTotal = statsFlowTab === "income" ? incomeTotal : expenseTotal;
+    const activeMap = statsFlowTab === "income" ? incomeMap : expenseMap;
+    const sorted = Array.from(activeMap.entries())
+      .map(([name, amount]) => ({ name, amount }))
+      .sort((a, b) => b.amount - a.amount);
+
+    const slices: PieCategorySlice[] = sorted.map((item, idx) => {
+      const swatch = PIE_PALETTE[idx % PIE_PALETTE.length];
+      return {
+        name: item.name,
+        amount: item.amount,
+        pct: activeTotal > 0 ? (item.amount / activeTotal) * 100 : 0,
+        fill: swatch.fill,
+        textColor: swatch.textColor,
+      };
+    });
+
+    const activeTxs = filteredTxs
+      .filter((tx) => tx.flowType === statsFlowTab)
+      .sort((a, b) => b.occurredOn.localeCompare(a.occurredOn));
+
+    return {
+      periodLabel,
+      incomeTotal,
+      expenseTotal,
+      slices,
+      activeTxs,
+    };
+  }, [
+    state.transactions,
+    statsMode,
+    statsFlowTab,
+    selectedMonthKey,
+    selectedYear,
+    weekOffset,
+    todayIso,
+    cur,
+    monthDetail.shortLabel,
+  ]);
+
+  const stepStatsPeriod = (delta: number) => {
+    setActiveCategory(null);
+    if (statsMode === "monthly") {
+      setSelectedMonthKey((prev) => shiftMonthKey(prev, delta));
+    } else if (statsMode === "yearly") {
+      setSelectedMonthKey((prev) => `${Number(prev.slice(0, 4)) + delta}-${prev.slice(5, 7)}`);
+    } else if (statsMode === "weekly") {
+      setWeekOffset((prev) => prev + delta);
+    }
+  };
+
   const assetBreakdown = [
     { label: "Bank FDs", amount: metrics.fdCurrentValue },
     { label: "Liquid Cash", amount: Math.max(0, metrics.liquidBalance) },
@@ -114,6 +264,200 @@ export function AnalyticsView({
 
   return (
     <div className="space-y-6">
+      {/* Category Pie Breakdown Card (Reference Stats Style) */}
+      <div className="neu-card rounded-bento overflow-hidden">
+        {/* Top Period Navigator (< Dec 2026 > | Monthly v) */}
+        <div className="flex items-center justify-between gap-3 px-5 py-4">
+          <div className="flex items-center gap-2">
+            {statsMode !== "all" && (
+              <button
+                type="button"
+                onClick={() => stepStatsPeriod(-1)}
+                className="w-8 h-8 rounded-full neu-knob flex items-center justify-center text-ink-muted hover:text-ink transition"
+                aria-label="Previous period"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+            )}
+            <span className="text-sm sm:text-base font-bold tracking-tight text-ink px-1">
+              {statsData.periodLabel}
+            </span>
+            {statsMode !== "all" && (
+              <button
+                type="button"
+                onClick={() => stepStatsPeriod(1)}
+                className="w-8 h-8 rounded-full neu-knob flex items-center justify-center text-ink-muted hover:text-ink transition"
+                aria-label="Next period"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          <div className="relative">
+            <select
+              value={statsMode}
+              onChange={(e) => {
+                setActiveCategory(null);
+                setStatsMode(
+                  e.target.value as "weekly" | "monthly" | "yearly" | "all"
+                );
+              }}
+              aria-label="Select analytics period view"
+              className="appearance-none rounded-full neu-pill pl-3.5 pr-8 py-1.5 text-xs font-semibold text-ink focus:outline-none cursor-pointer"
+            >
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+              <option value="yearly">Yearly</option>
+              <option value="all">All Time</option>
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-ink-muted absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
+        </div>
+
+        {/* Split Underline Tabs: Income ₹... | Expenses ₹... */}
+        <div className="grid grid-cols-2 border-b border-border/80">
+          {(
+            [
+              {
+                id: "income",
+                label: "Income",
+                value: statsData.incomeTotal,
+              },
+              {
+                id: "expense",
+                label: "Expenses",
+                value: statsData.expenseTotal,
+              },
+            ] as const
+          ).map((tab) => {
+            const active = statsFlowTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setStatsFlowTab(tab.id);
+                  setActiveCategory(null);
+                }}
+                className={`relative py-3 px-4 text-xs sm:text-sm font-semibold tabular-nums transition text-center ${
+                  active ? "text-ink" : "text-ink-muted hover:text-ink"
+                }`}
+              >
+                <span>
+                  {tab.label}{" "}
+                  <span className="ml-1">{formatMoney(tab.value, cur)}</span>
+                </span>
+                {active && (
+                  <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-ink rounded-full" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Pie Chart Canvas */}
+        <div className="px-4 sm:px-6 py-6 flex items-center justify-center min-h-[240px]">
+          {statsData.slices.length === 0 ? (
+            <p className="text-xs text-ink-muted text-center py-10">
+              No {statsFlowTab === "income" ? "income" : "expenses"} recorded
+              for {statsData.periodLabel}.
+            </p>
+          ) : (
+            <CategoryBreakdownPie
+              slices={statsData.slices}
+              selectedCategory={activeCategory}
+              onSelectCategory={(catName) =>
+                setActiveCategory((prev) => (prev === catName ? null : catName))
+              }
+            />
+          )}
+        </div>
+
+        {/* Category Breakdown Rows ([57%] Category ...... ₹ 135.00) */}
+        {statsData.slices.length > 0 && (
+          <div className="border-t border-border/80 divide-y divide-border/60">
+            {statsData.slices.map((slice) => {
+              const isSelected = activeCategory === slice.name;
+              const catTxs = statsData.activeTxs.filter(
+                (t) => t.categoryName === slice.name
+              );
+              const roundedPct = Math.round(slice.pct);
+              return (
+                <div key={slice.name}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveCategory((prev) =>
+                        prev === slice.name ? null : slice.name
+                      )
+                    }
+                    className={`w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left transition ${
+                      isSelected ? "bg-subtle/80" : "hover:bg-subtle/40"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span
+                        style={{
+                          backgroundColor: slice.fill,
+                          color: slice.textColor,
+                        }}
+                        className="w-12 py-0.5 rounded-md text-[11px] font-bold tabular-nums text-center shrink-0"
+                      >
+                        {roundedPct}%
+                      </span>
+                      <span className="text-xs sm:text-sm font-medium text-ink truncate">
+                        {slice.name}
+                      </span>
+                    </div>
+                    <span className="text-xs sm:text-sm font-semibold text-ink tabular-nums shrink-0">
+                      {formatMoney(slice.amount, cur)}
+                    </span>
+                  </button>
+
+                  {isSelected && catTxs.length > 0 && (
+                    <div className="bg-subtle/50 px-5 py-2.5 space-y-2 border-t border-border/40">
+                      {catTxs.map((tx) => (
+                        <div
+                          key={tx.id}
+                          className="flex items-center justify-between gap-2 text-xs py-1"
+                        >
+                          <div className="min-w-0">
+                            <p className="font-medium text-ink truncate">
+                              {tx.title}
+                            </p>
+                            <p className="text-[10px] text-ink-muted">
+                              {tx.occurredOn}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <span className="font-semibold text-ink tabular-nums">
+                              {formatMoney(tx.amount, tx.currency)}
+                            </span>
+                            {onEditEntry && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onEditEntry({ type: "transaction", item: tx })
+                                }
+                                className="w-6 h-6 rounded-full hover:bg-surface flex items-center justify-center text-ink-muted hover:text-ink transition"
+                                aria-label={`Edit ${tx.title}`}
+                              >
+                                <Pencil className="w-3 h-3" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
       {/* Header & Timeframe Selector */}
       <div className="flex flex-wrap items-center justify-between gap-3 neu-card rounded-bento p-5">
         <div>
@@ -392,7 +736,7 @@ export function AnalyticsView({
               Income vs Expense Timeline
             </h3>
             <p className="text-xs text-ink-muted">
-              Blue bars represent income; slate bars represent expenses
+              High-contrast bars represent income; muted bars represent expenses
             </p>
           </div>
           <div className="flex items-center gap-1.5 neu-inset p-1 rounded-full">

@@ -512,3 +512,192 @@ export function GoldPulseChart({
     </svg>
   );
 }
+
+export interface PieCategorySlice {
+  name: string;
+  amount: number;
+  pct: number;
+  fill: string;
+  textColor: string;
+}
+
+/** Monochrome Pie Chart with Radial Callout Leader Lines */
+export function CategoryBreakdownPie({
+  slices,
+  selectedCategory,
+  onSelectCategory,
+}: {
+  slices: PieCategorySlice[];
+  selectedCategory: string | null;
+  onSelectCategory?: (name: string) => void;
+}) {
+  const total = slices.reduce((sum, s) => sum + s.amount, 0);
+  if (slices.length === 0 || total <= 0) return null;
+
+  const width = 440;
+  const height = 250;
+  const cx = width / 2;
+  const cy = height / 2;
+  const r = 84;
+
+  let currentAngle = -Math.PI / 2;
+  const computed = slices.map((slice) => {
+    const fraction = slice.amount / total;
+    const sweep = fraction * Math.PI * 2;
+    const startAngle = currentAngle;
+    const endAngle = currentAngle + sweep;
+    const midAngle = slices.length === 1 ? 0 : (startAngle + endAngle) / 2;
+    currentAngle = endAngle;
+
+    const x1 = cx + r * Math.cos(startAngle);
+    const y1 = cy + r * Math.sin(startAngle);
+    const x2 = cx + r * Math.cos(endAngle);
+    const y2 = cy + r * Math.sin(endAngle);
+    const largeArc = sweep > Math.PI ? 1 : 0;
+    const pathD = `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(
+      2
+    )} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+
+    const isRight = Math.cos(midAngle) >= 0;
+    const edgeX = cx + r * Math.cos(midAngle);
+    const edgeY = cy + r * Math.sin(midAngle);
+    const outX = cx + (r + 18) * Math.cos(midAngle);
+    const outY = cy + (r + 18) * Math.sin(midAngle);
+
+    return {
+      ...slice,
+      midAngle,
+      isRight,
+      pathD,
+      edgeX,
+      edgeY,
+      outX,
+      outY,
+    };
+  });
+
+  // Resolve vertical collisions independently on left and right callout columns
+  const spreadColumn = (items: typeof computed) => {
+    const sorted = [...items].sort((a, b) => a.outY - b.outY);
+    const minGap = 34;
+    const minY = 28;
+    const maxY = height - 24;
+    const placed: { name: string; labelY: number }[] = [];
+
+    for (let i = 0; i < sorted.length; i++) {
+      let y = Math.max(minY, Math.min(maxY, sorted[i].outY));
+      if (i > 0 && y - placed[i - 1].labelY < minGap) {
+        y = placed[i - 1].labelY + minGap;
+      }
+      placed.push({ name: sorted[i].name, labelY: y });
+    }
+    if (placed.length > 0 && placed[placed.length - 1].labelY > maxY) {
+      placed[placed.length - 1].labelY = maxY;
+      for (let i = placed.length - 2; i >= 0; i--) {
+        if (placed[i + 1].labelY - placed[i].labelY < minGap) {
+          placed[i].labelY = Math.max(minY, placed[i + 1].labelY - minGap);
+        }
+      }
+    }
+    return new Map(placed.map((p) => [p.name, p.labelY]));
+  };
+
+  const visibleCallouts = computed.filter((c) => c.pct >= 2.5).slice(0, 6);
+  const rightMap = spreadColumn(visibleCallouts.filter((c) => c.isRight));
+  const leftMap = spreadColumn(visibleCallouts.filter((c) => !c.isRight));
+
+  return (
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      className="w-full max-w-[440px] h-auto mx-auto select-none overflow-visible"
+      role="img"
+      aria-label="Category breakdown pie chart"
+    >
+      {/* Pie Slices */}
+      {computed.length === 1 ? (
+        <circle
+          cx={cx}
+          cy={cy}
+          r={r}
+          fill={computed[0].fill}
+          stroke="var(--bg-surface)"
+          strokeWidth="2"
+          className="cursor-pointer transition-opacity"
+          onClick={() => onSelectCategory?.(computed[0].name)}
+        />
+      ) : (
+        computed.map((s) => {
+          const isSelected = selectedCategory === s.name;
+          const dimmed = Boolean(selectedCategory && !isSelected);
+          const offset = isSelected ? 5 : 0;
+          const dx = offset * Math.cos(s.midAngle);
+          const dy = offset * Math.sin(s.midAngle);
+          return (
+            <path
+              key={s.name}
+              d={s.pathD}
+              fill={s.fill}
+              stroke="var(--bg-surface)"
+              strokeWidth="2"
+              transform={`translate(${dx.toFixed(2)}, ${dy.toFixed(2)})`}
+              className="cursor-pointer transition-all duration-200"
+              style={{ opacity: dimmed ? 0.45 : 1 }}
+              onClick={() => onSelectCategory?.(s.name)}
+            >
+              <title>{`${s.name}: ${s.pct.toFixed(1)}%`}</title>
+            </path>
+          );
+        })
+      )}
+
+      {/* Radial Leader Lines & Category Callout Labels */}
+      {visibleCallouts.map((c) => {
+        const labelY = c.isRight
+          ? rightMap.get(c.name) ?? c.outY
+          : leftMap.get(c.name) ?? c.outY;
+        const elbowX = c.isRight ? cx + r + 26 : cx - r - 26;
+        const textX = c.isRight ? elbowX + 6 : elbowX - 6;
+        const isSelected = selectedCategory === c.name;
+        return (
+          <g
+            key={`callout-${c.name}`}
+            className="cursor-pointer"
+            onClick={() => onSelectCategory?.(c.name)}
+            style={{
+              opacity: selectedCategory && !isSelected ? 0.45 : 1,
+            }}
+          >
+            <polyline
+              points={`${c.edgeX.toFixed(1)},${c.edgeY.toFixed(1)} ${c.outX.toFixed(
+                1
+              )},${labelY.toFixed(1)} ${elbowX.toFixed(1)},${labelY.toFixed(1)}`}
+              fill="none"
+              stroke={isSelected ? "var(--ink-primary)" : "var(--ink-muted)"}
+              strokeWidth={isSelected ? "1.6" : "1.1"}
+            />
+            <text
+              x={textX}
+              y={labelY - 3}
+              textAnchor={c.isRight ? "start" : "end"}
+              fontSize="11.5"
+              fontWeight="600"
+              fill="var(--ink-primary)"
+            >
+              {c.name.length > 14 ? `${c.name.slice(0, 13)}…` : c.name}
+            </text>
+            <text
+              x={textX}
+              y={labelY + 11}
+              textAnchor={c.isRight ? "start" : "end"}
+              fontSize="10.5"
+              fontWeight="500"
+              fill="var(--ink-muted)"
+            >
+              {c.pct.toFixed(1)} %
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}

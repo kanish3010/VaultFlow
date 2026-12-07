@@ -35,6 +35,18 @@
   --chart-circle-2: #d4d4d4;
   --chart-circle-3: #737373;
   --chart-circle-4: #141414;
+  --pie-1: #141414;
+  --pie-text-1: #ffffff;
+  --pie-2: #4d4d4d;
+  --pie-text-2: #ffffff;
+  --pie-3: #787878;
+  --pie-text-3: #ffffff;
+  --pie-4: #a3a3a3;
+  --pie-text-4: #0a0a0a;
+  --pie-5: #c7c7c7;
+  --pie-text-5: #0a0a0a;
+  --pie-6: #e0e0e0;
+  --pie-text-6: #0a0a0a;
 }
 
 [data-theme="dark"] {
@@ -67,6 +79,18 @@
   --chart-circle-2: #303030;
   --chart-circle-3: #737373;
   --chart-circle-4: #f5f5f5;
+  --pie-1: #f5f5f5;
+  --pie-text-1: #0a0a0a;
+  --pie-2: #bfbfbf;
+  --pie-text-2: #0a0a0a;
+  --pie-3: #858585;
+  --pie-text-3: #ffffff;
+  --pie-4: #575757;
+  --pie-text-4: #ffffff;
+  --pie-5: #3a3a3a;
+  --pie-text-5: #ffffff;
+  --pie-6: #262626;
+  --pie-text-6: #ffffff;
 }
 
 * {
