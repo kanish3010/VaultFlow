@@ -13,52 +13,22 @@ export function VaultFlowLogo({
       className={className}
       aria-hidden="true"
     >
-      <rect width="128" height="128" rx="64" fill="#FFFFFF" />
+      <rect width="128" height="128" rx="64" fill="#111315" />
       <circle
         cx="64"
         cy="64"
         r="38"
         stroke="#4285F4"
         strokeWidth="11"
-        strokeDasharray="82 158"
-        strokeDashoffset="15"
+        strokeDasharray="172 68"
         strokeLinecap="round"
       />
-      <circle
-        cx="64"
-        cy="64"
-        r="38"
-        stroke="#34A853"
-        strokeWidth="11"
-        strokeDasharray="60 180"
-        strokeDashoffset="-78"
-        strokeLinecap="round"
-      />
-      <circle
-        cx="64"
-        cy="64"
-        r="38"
-        stroke="#FBBC04"
-        strokeWidth="11"
-        strokeDasharray="44 196"
-        strokeDashoffset="-149"
-        strokeLinecap="round"
-      />
-      <circle
-        cx="64"
-        cy="64"
-        r="38"
-        stroke="#EA4335"
-        strokeWidth="11"
-        strokeDasharray="34 206"
-        strokeDashoffset="-202"
-        strokeLinecap="round"
-      />
+      <circle cx="96" cy="40" r="7" fill="#8AB4F8" />
       <text
         x="64"
         y="76"
         textAnchor="middle"
-        fill="#1A73E8"
+        fill="#8AB4F8"
         fontFamily="var(--font-jakarta), 'Google Sans', Roboto, system-ui, sans-serif"
         fontSize="38"
         fontWeight="700"
