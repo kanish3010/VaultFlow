@@ -96,6 +96,13 @@ export function AppShell() {
   const dayNum = today.getDate();
   const weekday = today.toLocaleDateString("en-US", { weekday: "short" });
   const monthShort = today.toLocaleDateString("en-US", { month: "short" });
+  const hour = today.getHours();
+  const greeting =
+    hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const rawName = state.preferences.displayName || activeProfile.displayName || "";
+  const profileLabel =
+    rawName && rawName !== "Personal" ? rawName.split(" ")[0] : "";
+  const totalGoldGrams = state.goldHoldings.reduce((s, g) => s + g.grams, 0);
 
   return (
     <div className="min-h-screen bg-canvas text-ink pb-24 lg:pb-10">
@@ -319,10 +326,27 @@ export function AppShell() {
           <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
             <div>
               <h1 className="text-lg sm:text-xl font-bold tracking-tight text-ink">
-                Track every rupee clearly
+                {hydrated ? (
+                  <>
+                    {greeting}
+                    {profileLabel ? (
+                      <>
+                        , <span className="text-accent">{profileLabel}</span>
+                      </>
+                    ) : (
+                      <span className="text-accent"> · Money Pulse</span>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    Welcome to <span className="text-accent">VaultFlow</span>
+                  </>
+                )}
               </h1>
               <p className="text-xs sm:text-sm text-ink-muted mt-1">
-                Incomes, expenses, Bank FDs &amp; Gold in one flow
+                {hydrated
+                  ? `${state.transactions.length} entries · ${state.fixedDeposits.length} FDs · ${totalGoldGrams.toFixed(1)}g gold in flow`
+                  : "Live cashflow, fixed deposits & gold in one place"}
               </p>
             </div>
 
