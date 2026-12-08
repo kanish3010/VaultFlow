@@ -24,15 +24,15 @@ export const metadata: Metadata = {
     title: "VaultFlow",
   },
   icons: {
-    icon: `${basePath}/icon.svg?v=10`,
-    apple: `${basePath}/icon.svg?v=10`,
+    icon: `${basePath}/icon.svg?v=11`,
+    apple: `${basePath}/icon.svg?v=11`,
   },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F0F4F9" },
-    { media: "(prefers-color-scheme: dark)", color: "#131314" },
+    { media: "(prefers-color-scheme: light)", color: "#F2F4FA" },
+    { media: "(prefers-color-scheme: dark)", color: "#11131A" },
   ],
   width: "device-width",
   initialScale: 1,
