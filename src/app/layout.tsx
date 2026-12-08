@@ -24,8 +24,8 @@ export const metadata: Metadata = {
     title: "VaultFlow",
   },
   icons: {
-    icon: `${basePath}/icon.svg?v=13`,
-    apple: `${basePath}/icon.svg?v=13`,
+    icon: `${basePath}/icon.svg?v=14`,
+    apple: `${basePath}/icon.svg?v=14`,
   },
 };
 
