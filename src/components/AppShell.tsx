@@ -8,7 +8,6 @@ import {
   Cloud,
   Landmark,
   LayoutGrid,
-  Menu,
   Moon,
   Plus,
   Search,
@@ -56,7 +55,6 @@ export function AppShell() {
   const [modalMode, setModalMode] = useState<EntryMode>("transaction");
   const [modalFlow, setModalFlow] = useState<FlowType>("expense");
   const [editTarget, setEditTarget] = useState<EditEntryTarget | null>(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
@@ -102,18 +100,9 @@ export function AppShell() {
   return (
     <div className="min-h-screen bg-canvas text-ink pb-24 lg:pb-10">
       <div className="max-w-[1380px] mx-auto px-4 sm:px-7 pt-5 sm:pt-7">
-        {/* Top Navigation Header (mirrors reference header) */}
+        {/* Top Navigation Header */}
         <header className="flex flex-wrap items-center justify-between gap-4 mb-7">
           <div className="flex items-center gap-3.5">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              className="w-10 h-10 rounded-full neu-knob flex items-center justify-center text-ink hover:text-accent transition"
-              aria-label="Toggle navigation menu"
-            >
-              <Menu className="w-4 h-4" />
-            </button>
-
             <button
               type="button"
               onClick={() => setActiveView("dashboard")}
@@ -322,34 +311,6 @@ export function AppShell() {
               placeholder="Search transactions, categories..."
               className="bg-transparent text-xs text-ink placeholder:text-ink-faint focus:outline-none w-full"
             />
-          </div>
-        )}
-
-        {/* Optional expandable quick-nav pill drawer */}
-        {mobileMenuOpen && (
-          <div className="mb-5 neu-card rounded-bento p-3 flex flex-wrap gap-2">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const active = activeView === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveView(item.id);
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`px-4 py-2 rounded-full text-xs font-medium inline-flex items-center gap-2 transition ${
-                    active
-                      ? "neu-primary"
-                      : "neu-pill text-ink-muted hover:text-ink"
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  {item.label}
-                </button>
-              );
-            })}
           </div>
         )}
 
