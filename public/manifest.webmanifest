@@ -4,12 +4,12 @@
   "description": "Personal money flow, income, expense, Bank FD, and Gold savings tracker.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#F2F4FA",
-  "theme_color": "#3B5BDB",
+  "background_color": "#F0F7FC",
+  "theme_color": "#38BDF8",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "icon.svg?v=11",
+      "src": "icon.svg?v=12",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
