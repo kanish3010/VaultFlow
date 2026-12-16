@@ -17,6 +17,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import { useFinance } from "@/context/FinanceContext";
+import { formatMoney } from "@/lib/finance-math";
 import type { AppView, FlowType } from "@/types/finance";
 import { DashboardView } from "@/components/DashboardView";
 import { VaultFlowLogo } from "@/components/VaultFlowLogo";
@@ -367,7 +368,12 @@ export function AppShell() {
                 <TrendingUp className="w-3.5 h-3.5 text-accent" />
                 <span className="text-ink-muted">22K</span>
                 <span className="font-bold text-ink">
-                  ₹{state.preferences.goldRate22kPerGram.toLocaleString("en-IN")}/g
+                  {formatMoney(
+                    state.preferences.goldRate22kPerGram,
+                    state.preferences.goldRateCurrency ??
+                      state.preferences.primaryCurrency
+                  )}
+                  /g
                 </span>
               </button>
             </div>

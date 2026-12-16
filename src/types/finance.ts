@@ -17,7 +17,20 @@ export type GoldForm =
 
 export type GoldKarat = 18 | 22 | 24;
 
-export type GoldRateSourceMode = "tn_market" | "spot" | "custom_api";
+export type GoldRateSourceMode =
+  | "native_market"
+  | "tn_market"
+  | "spot"
+  | "custom_api";
+
+export type GoldNativeRegion =
+  | "auto"
+  | "in_tn"
+  | "in_national"
+  | "ae_dubai"
+  | "us_spot"
+  | "uk_gbp"
+  | "eu_eur";
 
 export type TimeframeFilter = "daily" | "weekly" | "monthly" | "yearly" | "all";
 
@@ -106,6 +119,8 @@ export interface UserPreferences {
   goldRate22kPerGram: number;
   goldRate18kPerGram: number;
   goldRateSourceMode?: GoldRateSourceMode;
+  goldNativeRegion?: GoldNativeRegion;
+  goldRateCurrency?: CurrencyCode;
   goldDutyPremiumPercent?: number;
   goldCustomApiUrl?: string;
   goldApiKey?: string;

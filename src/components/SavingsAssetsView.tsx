@@ -20,8 +20,17 @@ import {
   getLocalDateIso,
 } from "@/lib/finance-math";
 import { CostEdgeArcGauge, GoldPulseChart } from "@/components/BentoCharts";
+import {
+  NATIVE_GOLD_MARKETS,
+  resolveNativeMarketPreset,
+} from "@/lib/gold-api";
 import type { EditEntryTarget, EntryMode } from "@/components/QuickEntryModal";
-import type { FDStatus, FlowType, GoldRateSourceMode } from "@/types/finance";
+import type {
+  FDStatus,
+  FlowType,
+  GoldNativeRegion,
+  GoldRateSourceMode,
+} from "@/types/finance";
 
 interface SavingsAssetsViewProps {
   onOpenEntry: (mode?: EntryMode, flowType?: FlowType) => void;
@@ -53,9 +62,16 @@ export function SavingsAssetsView({
   } = useFinance();
 
   const cur = state.preferences.primaryCurrency;
+  const nativeRegion: GoldNativeRegion =
+    state.preferences.goldNativeRegion ?? "auto";
+  const resolvedPreset = resolveNativeMarketPreset(nativeRegion, cur);
   const sourceMode: GoldRateSourceMode =
-    state.preferences.goldRateSourceMode ?? "tn_market";
-  const dutyPercent = state.preferences.goldDutyPremiumPercent ?? 9;
+    state.preferences.goldRateSourceMode ?? "native_market";
+  const isNativeMode =
+    sourceMode === "native_market" || sourceMode === "tn_market";
+  const dutyPercent =
+    state.preferences.goldDutyPremiumPercent ??
+    resolvedPreset.defaultDutyPercent;
   const pavan22k = state.preferences.goldRate22kPerGram * 8;
 
   const fdTotals = state.fixedDeposits.reduce(
@@ -321,15 +337,15 @@ export function SavingsAssetsView({
           </div>
         </div>
 
-        {/* Live 24K / 22K / 18K Tamil Nadu Gold Market Rate Card */}
+        {/* Live 24K / 22K / 18K User-Native Gold Market Rate Card */}
         <div className="lg:col-span-4 neu-card rounded-bento p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-semibold text-ink">
-                Tamil Nadu Gold Rates (₹/g)
+                Live Gold Rates ({cur}/g)
               </h3>
               <p className="text-[11px] text-ink-muted">
-                {state.preferences.goldMarketLabel ?? "Tamil Nadu (Chennai +9%)"}
+                {state.preferences.goldMarketLabel ?? resolvedPreset.label}
               </p>
             </div>
             <button
@@ -384,7 +400,7 @@ export function SavingsAssetsView({
           <div className="flex items-center justify-between text-[11px] mt-2 px-1">
             <span className="text-ink-muted">1 Sovereign / Pavan (8g 22K)</span>
             <span className="font-bold text-accent">
-              {formatMoney(pavan22k, "INR")}
+              {formatMoney(pavan22k, cur)}
             </span>
           </div>
 
@@ -395,22 +411,28 @@ export function SavingsAssetsView({
                   type="button"
                   onClick={() =>
                     refreshLiveGoldRates({
-                      mode: "tn_market",
-                      dutyPremiumPercent: dutyPercent || 9,
+                      mode: "native_market",
+                      region: nativeRegion,
+                      currency: cur,
+                      dutyPremiumPercent: dutyPercent,
                     })
                   }
                   className={`px-2.5 py-1 rounded-full text-[10px] font-medium transition ${
-                    sourceMode === "tn_market"
+                    isNativeMode
                       ? "neu-primary"
                       : "text-ink-muted hover:text-ink"
                   }`}
                 >
-                  TN Market
+                  Native
                 </button>
                 <button
                   type="button"
                   onClick={() =>
-                    refreshLiveGoldRates({ mode: "spot", dutyPremiumPercent: 0 })
+                    refreshLiveGoldRates({
+                      mode: "spot",
+                      currency: cur,
+                      dutyPremiumPercent: 0,
+                    })
                   }
                   className={`px-2.5 py-1 rounded-full text-[10px] font-medium transition ${
                     sourceMode === "spot"
@@ -429,25 +451,52 @@ export function SavingsAssetsView({
                       : "text-ink-muted hover:text-ink"
                   }`}
                 >
-                  TN API
+                  Custom API
                 </button>
               </div>
 
-              {sourceMode === "tn_market" && (
-                <div className="flex items-center gap-1 text-[10px] text-ink-muted">
-                  <span>Duty+GST %</span>
-                  <input
-                    type="number"
-                    step="0.5"
-                    min="0"
-                    max="25"
-                    value={dutyPercent}
+              {isNativeMode && (
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <select
+                    value={nativeRegion}
                     onChange={(e) => {
-                      const next = Number(e.target.value) || 0;
-                      updatePreferences({ goldDutyPremiumPercent: next });
+                      const nextRegion = e.target.value as GoldNativeRegion;
+                      const nextPreset = resolveNativeMarketPreset(nextRegion, cur);
+                      refreshLiveGoldRates({
+                        mode: "native_market",
+                        region: nextRegion,
+                        currency: cur,
+                        dutyPremiumPercent: nextPreset.defaultDutyPercent,
+                      });
                     }}
-                    className="w-12 rounded-full neu-inset px-2 py-0.5 text-[10px] font-semibold text-ink text-center focus:outline-none"
-                  />
+                    aria-label="Select native gold market region"
+                    className="rounded-full neu-inset px-2.5 py-1 text-[10px] font-semibold text-ink focus:outline-none cursor-pointer"
+                  >
+                    <option value="auto">
+                      Auto ({resolvedPreset.shortLabel})
+                    </option>
+                    {NATIVE_GOLD_MARKETS.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.shortLabel}
+                      </option>
+                    ))}
+                  </select>
+
+                  <div className="flex items-center gap-1 text-[10px] text-ink-muted">
+                    <span>Spread %</span>
+                    <input
+                      type="number"
+                      step="0.5"
+                      min="0"
+                      max="25"
+                      value={dutyPercent}
+                      onChange={(e) => {
+                        const next = Number(e.target.value) || 0;
+                        updatePreferences({ goldDutyPremiumPercent: next });
+                      }}
+                      className="w-11 rounded-full neu-inset px-1.5 py-0.5 text-[10px] font-semibold text-ink text-center focus:outline-none"
+                    />
+                  </div>
                 </div>
               )}
             </div>
@@ -460,7 +509,7 @@ export function SavingsAssetsView({
                   onChange={(e) =>
                     updatePreferences({ goldCustomApiUrl: e.target.value })
                   }
-                  placeholder="TN Edge Function URL (optional)"
+                  placeholder="Custom Gold API / Edge URL"
                   className="rounded-xl neu-inset px-2.5 py-1.5 text-[11px] text-ink focus:outline-none"
                 />
                 <input
@@ -478,8 +527,8 @@ export function SavingsAssetsView({
             <div className="flex items-center justify-between text-[10px] text-ink-muted">
               <span>
                 {state.preferences.goldSpotUsdPerOz && state.preferences.usdToInrRate
-                  ? `XAU $${state.preferences.goldSpotUsdPerOz.toFixed(0)}/oz · ₹${state.preferences.usdToInrRate.toFixed(2)}/$`
-                  : "Deploy supabase/functions/tn-gold-rate for custom feed"}
+                  ? `XAU $${state.preferences.goldSpotUsdPerOz.toFixed(0)}/oz · ${cur} ${state.preferences.usdToInrRate.toFixed(2)}/$`
+                  : "Auto multi-feed bullion + live FX fallback"}
               </span>
               <span className={goldFetchError ? "text-accent font-medium" : ""}>
                 {goldFetchError
@@ -559,7 +608,7 @@ export function SavingsAssetsView({
                         Math.round(
                           goldPortfolio.avgBuyPricePerGram * unitMultiplier
                         ),
-                        "INR"
+                        cur
                       )}${unitSuffix}`
                     : "No purchases"}
                 </span>
@@ -572,7 +621,7 @@ export function SavingsAssetsView({
                     Math.round(
                       goldPortfolio.weightedCurrentRatePerGram * unitMultiplier
                     ),
-                    "INR"
+                    cur
                   )}
                   {unitSuffix}
                 </span>
@@ -594,7 +643,7 @@ export function SavingsAssetsView({
                       {buySpreadPerGram >= 0 ? "+" : ""}
                       {formatMoney(
                         Math.round(buySpreadPerGram * unitMultiplier),
-                        "INR"
+                        cur
                       )}
                       {unitSuffix}
                     </span>
@@ -690,14 +739,14 @@ export function SavingsAssetsView({
                       : "1 Pavan (22K) Forecast"}
                   </p>
                   <p className="text-[10px] text-ink-muted tabular-nums mt-0.5">
-                    Base {formatMoney(Math.round(simulatorBase), "INR")}
+                    Base {formatMoney(Math.round(simulatorBase), cur)}
                   </p>
                 </div>
               </div>
 
               <div className="text-right tabular-nums">
                 <p className="text-base font-bold text-ink leading-tight">
-                  {formatMoney(Math.round(simulatorProjected), "INR")}
+                  {formatMoney(Math.round(simulatorProjected), cur)}
                 </p>
                 <span
                   className={`inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -707,7 +756,7 @@ export function SavingsAssetsView({
                   }`}
                 >
                   {simulatorDelta >= 0 ? "+" : ""}
-                  {formatMoney(Math.round(simulatorDelta), "INR")} (
+                  {formatMoney(Math.round(simulatorDelta), cur)} (
                   {whatIfPct >= 0 ? `+${whatIfPct}%` : `${whatIfPct}%`})
                 </span>
               </div>
@@ -792,7 +841,7 @@ export function SavingsAssetsView({
                   Market Rate Terminal
                 </h3>
                 <p className="text-xs text-ink-muted">
-                  {state.preferences.goldMarketLabel || "Tamil Nadu Market"}
+                  {state.preferences.goldMarketLabel || resolvedPreset.label}
                 </p>
               </div>
             </div>
@@ -852,7 +901,7 @@ export function SavingsAssetsView({
               </p>
               <div className="flex items-baseline gap-2.5 mt-1 flex-wrap">
                 <span className="text-3xl sm:text-[34px] font-bold tracking-tight text-ink tabular-nums leading-none">
-                  ₹{Math.round(activeHeadlineRate).toLocaleString("en-IN")}
+                  {formatMoney(activeHeadlineRate, cur)}
                 </span>
                 <span className="text-xs font-medium text-ink-muted">
                   {unitSuffix}
@@ -870,7 +919,7 @@ export function SavingsAssetsView({
                     <TrendingDown className="w-3 h-3" />
                   )}
                   {pulseStats.delta >= 0 ? "+" : ""}
-                  {Math.round(pulseStats.delta).toLocaleString("en-IN")} (
+                  {formatMoney(pulseStats.delta, cur)} (
                   {pulseStats.deltaPct.toFixed(2)}%)
                 </span>
               </div>
@@ -897,17 +946,14 @@ export function SavingsAssetsView({
             />
             <div className="flex items-center justify-between text-[10px] text-ink-muted pt-1.5 border-t border-border/70 px-1 tabular-nums">
               <span>
-                Low ₹{Math.round(pulseStats.low).toLocaleString("en-IN")}
+                Low {formatMoney(pulseStats.low, cur)}
                 {unitSuffix}
               </span>
               <span>
-                Range Δ ₹
-                {Math.round(pulseStats.high - pulseStats.low).toLocaleString(
-                  "en-IN"
-                )}
+                Range Δ {formatMoney(pulseStats.high - pulseStats.low, cur)}
               </span>
               <span>
-                High ₹{Math.round(pulseStats.high).toLocaleString("en-IN")}
+                High {formatMoney(pulseStats.high, cur)}
                 {unitSuffix}
               </span>
             </div>
@@ -944,11 +990,11 @@ export function SavingsAssetsView({
                     />
                   </div>
                   <p className="text-sm font-bold text-ink mt-1 tabular-nums">
-                    ₹{Math.round(rate).toLocaleString("en-IN")}
+                    {formatMoney(rate, cur)}
                   </p>
                   <p className="text-[10px] text-ink-muted truncate mt-0.5 tabular-nums">
-                    {selectedPulseKarat === 24 ? "22K" : "24K"} ₹
-                    {Math.round(secondaryRate).toLocaleString("en-IN")}
+                    {selectedPulseKarat === 24 ? "22K" : "24K"}{" "}
+                    {formatMoney(secondaryRate, cur)}
                   </p>
                 </button>
               );

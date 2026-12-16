@@ -13,7 +13,9 @@ import {
 } from "../finance-math";
 import {
   computeKaratRatesFromSpot,
+  detectUserNativeMarketId,
   parseCustomGoldPayload,
+  resolveNativeMarketPreset,
 } from "../gold-api";
 import { createEmptyState, createSeedState } from "../seed-data";
 import { upsertAuthenticatedProfile } from "../profiles";
@@ -242,6 +244,40 @@ describe("finance-math", () => {
     });
     expect(parsedMelt.rate24kPerGram).toBe(10900);
     expect(parsedMelt.rate18kPerGram).toBe(8175);
+  });
+
+  it("adapts gold market preset and parser to user native locale, currency, and multi-vendor API payloads", () => {
+    expect(detectUserNativeMarketId("INR", "ta-IN", "Asia/Kolkata")).toBe("in_tn");
+    expect(detectUserNativeMarketId("INR", "en-IN", "Asia/Kolkata")).toBe("in_national");
+    expect(detectUserNativeMarketId("AED", "en-AE", "Asia/Dubai")).toBe("ae_dubai");
+    expect(detectUserNativeMarketId("USD", "en-US", "America/New_York")).toBe("us_spot");
+    expect(detectUserNativeMarketId("GBP", "en-GB", "Europe/London")).toBe("uk_gbp");
+    expect(detectUserNativeMarketId("EUR", "de-DE", "Europe/Berlin")).toBe("eu_eur");
+
+    const dubaiPreset = resolveNativeMarketPreset("auto", "AED", "en-AE", "Asia/Dubai");
+    expect(dubaiPreset.currency).toBe("AED");
+    expect(dubaiPreset.defaultDutyPercent).toBe(2);
+
+    const apiExpressPayload = parseCustomGoldPayload({
+      city: "Chennai",
+      gold_24k: 11500,
+      gold_22k: 10542,
+      currency: "INR",
+    });
+    expect(apiExpressPayload.marketLabel).toBe("Chennai");
+    expect(apiExpressPayload.rate24kPerGram).toBe(11500);
+    expect(apiExpressPayload.rate22kPerGram).toBe(10542);
+
+    const metalsDevPayload = parseCustomGoldPayload(
+      {
+        currency: "USD",
+        metals: { gold: 3110.34768 },
+      },
+      "Metals.Dev",
+      "USD"
+    );
+    expect(metalsDevPayload.currency).toBe("USD");
+    expect(metalsDevPayload.rate24kPerGram).toBe(100);
   });
 
   it("monitors individual months (e.g., November vs December) with isolated incomes, expenses, and categories", () => {

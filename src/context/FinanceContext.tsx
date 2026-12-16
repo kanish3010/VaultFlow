@@ -13,10 +13,12 @@ import type {
   Account,
   AuthProviderKind,
   Category,
+  CurrencyCode,
   FDStatus,
   FinanceState,
   FixedDeposit,
   GoldHolding,
+  GoldNativeRegion,
   GoldRateSnapshot,
   GoldRateSourceMode,
   Transaction,
@@ -25,7 +27,10 @@ import type {
 } from "@/types/finance";
 import { createEmptyState, createSeedState } from "@/lib/seed-data";
 import { getLocalDateIso } from "@/lib/finance-math";
-import { fetchLiveGoldRates } from "@/lib/gold-api";
+import {
+  fetchLiveGoldRates,
+  resolveNativeMarketPreset,
+} from "@/lib/gold-api";
 import {
   type ProfilesRegistry,
   upsertAuthenticatedProfile,
@@ -98,6 +103,8 @@ interface FinanceContextValue {
   removeUserProfile: (profileId: string) => void;
   refreshLiveGoldRates: (overrides?: {
     mode?: GoldRateSourceMode;
+    region?: GoldNativeRegion;
+    currency?: CurrencyCode;
     dutyPremiumPercent?: number;
     customEndpointUrl?: string;
     goldApiKey?: string;
@@ -537,16 +544,28 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
   const refreshLiveGoldRates = useCallback(
     async (overrides?: {
       mode?: GoldRateSourceMode;
+      region?: GoldNativeRegion;
+      currency?: CurrencyCode;
       dutyPremiumPercent?: number;
       customEndpointUrl?: string;
       goldApiKey?: string;
     }) => {
       const mode: GoldRateSourceMode =
-        overrides?.mode ?? state.preferences.goldRateSourceMode ?? "tn_market";
+        overrides?.mode ??
+        state.preferences.goldRateSourceMode ??
+        "native_market";
+      const region: GoldNativeRegion =
+        overrides?.region ?? state.preferences.goldNativeRegion ?? "auto";
+      const currency: CurrencyCode =
+        overrides?.currency ?? state.preferences.primaryCurrency ?? "INR";
+      const preset = resolveNativeMarketPreset(region, currency);
       const duty =
         overrides?.dutyPremiumPercent !== undefined
           ? overrides.dutyPremiumPercent
-          : state.preferences.goldDutyPremiumPercent ?? 9;
+          : overrides?.region !== undefined
+          ? preset.defaultDutyPercent
+          : state.preferences.goldDutyPremiumPercent ??
+            preset.defaultDutyPercent;
       const customEndpointUrl =
         overrides?.customEndpointUrl ?? state.preferences.goldCustomApiUrl;
       const goldApiKey = overrides?.goldApiKey ?? state.preferences.goldApiKey;
@@ -556,6 +575,8 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
       try {
         const quote = await fetchLiveGoldRates({
           mode,
+          region,
+          currency,
           dutyPremiumPercent: duty,
           customEndpointUrl,
           goldApiKey,
@@ -570,7 +591,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
               rate22k: quote.rate22kPerGram,
               rate18k: quote.rate18kPerGram,
               spotUsdPerOz: quote.spotUsdPerOz,
-              usdToInr: quote.usdToInr,
+              usdToInr: quote.fxRate ?? quote.usdToInr,
               marketLabel: quote.marketLabel,
               source: "live" as const,
             },
@@ -585,12 +606,14 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
               goldRate22kPerGram: quote.rate22kPerGram,
               goldRate18kPerGram: quote.rate18kPerGram,
               goldRateSourceMode: mode,
+              goldNativeRegion: region,
+              goldRateCurrency: quote.currency,
               goldDutyPremiumPercent: duty,
               goldCustomApiUrl: customEndpointUrl,
               goldApiKey,
               goldMarketLabel: quote.marketLabel,
               goldSpotUsdPerOz: quote.spotUsdPerOz,
-              usdToInrRate: quote.usdToInr,
+              usdToInrRate: quote.fxRate ?? quote.usdToInr,
               goldLastFetchedAt: quote.fetchedAt,
             },
             goldRateHistory: nextHistory,
@@ -606,24 +629,29 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
     },
     [
       state.preferences.goldRateSourceMode,
+      state.preferences.goldNativeRegion,
+      state.preferences.primaryCurrency,
       state.preferences.goldDutyPremiumPercent,
       state.preferences.goldCustomApiUrl,
       state.preferences.goldApiKey,
     ]
   );
 
-  // Auto-fetch live gold rate on first mount if stale (> 30 mins) or never fetched
+  // Auto-fetch live gold rate on mount (if stale > 30m) or when native currency changes
   useEffect(() => {
     if (!hydrated) return;
     const last = state.preferences.goldLastFetchedAt
       ? new Date(state.preferences.goldLastFetchedAt).getTime()
       : 0;
     const ageMs = Date.now() - last;
-    if (!last || Number.isNaN(ageMs) || ageMs > 30 * 60 * 1000) {
-      refreshLiveGoldRates();
+    const currencyChanged =
+      state.preferences.goldRateCurrency !== undefined &&
+      state.preferences.goldRateCurrency !== state.preferences.primaryCurrency;
+    if (currencyChanged || !last || Number.isNaN(ageMs) || ageMs > 30 * 60 * 1000) {
+      refreshLiveGoldRates({ currency: state.preferences.primaryCurrency });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated]);
+  }, [hydrated, state.preferences.primaryCurrency]);
 
   const resetToSampleData = useCallback(() => {
     setState(createSeedState());
